@@ -6,7 +6,7 @@
       tenderDesk: 'TENDER REVIEW DESK', headline: 'One tender, one clear workspace.', intro: 'Keep the RFP and its annexes together while your team reviews requirements and evidence.', newWorkspace: 'New workspace',
       internalPrototype: 'Internal prototype.', privacyNotice: 'PDFs are stored on this server and converted there. Checklist generation uses the Hermes model configured by the administrator.',
       yourWorkspaces: 'Your workspaces', workspaceSubhead: 'Tender documents, gathered in one place.', recentlyUpdated: 'Recently updated', noWorkspaces: 'No workspaces yet', startWorkspace: 'Start with the tender opportunity your team is reviewing. Keep its RFP and annexes together in one place.', createWorkspace: 'Create a workspace', noDocsSession: 'No tender documents have been added in this session.', footerLine: 'Evidence first. Decisions stay with your team.',
-      reviewQueue: 'REVIEW QUEUE', requirementsIntro: 'Candidate items need a source citation and human review before they become commitments.', noChecklist: 'No checklist yet', noChecklistHelp: 'Open a tender workspace, upload its PDFs, then ask Hermes to prepare a sales screening checklist.', goTenderWorkspace: 'Go to tender workspace', draftReview: 'DRAFT FOR HUMAN REVIEW', sourceMaterial: 'SOURCE MATERIAL', documentsIntro: 'Keep each RFP and annex in the tender package it belongs to.', noDocuments: 'No documents yet', noDocumentsHelp: 'Upload tender PDFs to a workspace to see their extraction status here.',
+      reviewQueue: 'REVIEW QUEUE', requirementsIntro: 'Candidate items need a source citation and human review before they become commitments.', noChecklist: 'No checklist selected', noChecklistHelp: 'Select a tender workspace below to view its existing checklist or create one.', goTenderWorkspace: 'Go to tender workspace', viewChecklist: 'View requirement checklist', buildNewChecklist: 'Build new checklist', draftReview: 'DRAFT FOR HUMAN REVIEW', sourceMaterial: 'SOURCE MATERIAL', documentsIntro: 'Keep each RFP and annex in the tender package it belongs to.', noDocuments: 'No documents yet', noDocumentsHelp: 'Upload tender PDFs to a workspace to see their extraction status here.',
       newPackage: 'NEW PACKAGE', createTenderWorkspace: 'Create a tender workspace', workspaceRule: 'Use one workspace for one tender opportunity and all its related files.', workspaceName: 'Workspace name', required: 'Required', optional: 'Optional', workspacePlaceholder: 'e.g. MASTRAN ITS - RFP', buyerOrg: 'Buyer or organization', buyerPlaceholder: 'Organization name', closingDate: 'Tender closing date', cancel: 'Cancel', closeDialog: 'Close dialog', tenderPackage: 'TENDER PACKAGE', sourceDocuments: 'Source documents', sourceDocumentsHelp: 'Original PDFs are stored on this server; a page-marked Markdown copy is extracted there.', addTenderPdfs: 'Add tender PDFs', dropFiles: 'Choose files or drop them here · PDF · up to 100 MB each', done: 'Done', buildChecklist: 'Build requirement checklist', buildStatus: 'BUILD STATUS', prototypeFeatures: 'What works in this prototype', featureWorkspace: 'Create persistent tender workspaces on this server.', featureUpload: 'Upload PDFs and keep the original files unchanged.', featureExtract: 'Extract page-marked Markdown on the server for Hermes to read.', featureChecklist: 'Generate a sales screening checklist and review its source citations.', prototypeLimit: 'Internal prototype: it has no sign-in. Only expose it inside a trusted, access-controlled network. Scanned pages are flagged for review; OCR and full technical compliance review are not connected.', understood: 'Understood',
       created: 'Created', buyer: 'Buyer', closing: 'Closing', saved: 'Saved', document: 'document', documentsPlural: 'documents', pdf: 'PDF', pdfs: 'PDFs',
       savedServerReady: 'Saved on this server · page-marked Markdown ready', checkOcrNeeded: 'Check/OCR needed', textMissingPages: 'Text missing on PDF pages', savedServer: 'Saved on the server. Page-marked Markdown is ready for Hermes.', textExtracted: 'Text extracted', reviewNeeded: 'Review needed', selectableTextMissing: 'Selectable text missing', visualReview: 'OCR or visual review needed', page: 'page', pages: 'pages', pageMarkdownReady: 'page-marked Markdown ready', openWorkspace: 'Open workspace', tenderWorkspaceLabel: 'TENDER WORKSPACE', pdfAcross: 'PDFs across', tenderWorkspacePlural: 'tender workspaces',
@@ -23,7 +23,7 @@
       tenderDesk: 'MEJA TINJAUAN TENDER', headline: 'Satu tender, satu ruang kerja yang jelas.', intro: 'Satukan RFP dan lampirannya saat tim meninjau persyaratan dan bukti.', newWorkspace: 'Ruang kerja baru',
       internalPrototype: 'Prototipe internal.', privacyNotice: 'PDF disimpan dan dikonversi di server ini. Pembuatan checklist menggunakan model Hermes yang dikonfigurasi administrator.',
       yourWorkspaces: 'Ruang kerja Anda', workspaceSubhead: 'Dokumen tender terkumpul di satu tempat.', recentlyUpdated: 'Terakhir diperbarui', noWorkspaces: 'Belum ada ruang kerja', startWorkspace: 'Mulai dari tender yang sedang ditinjau tim. Simpan RFP dan lampirannya bersama-sama.', createWorkspace: 'Buat ruang kerja', noDocsSession: 'Belum ada dokumen tender yang ditambahkan.', footerLine: 'Utamakan bukti. Keputusan tetap di tangan tim Anda.',
-      reviewQueue: 'ANTREAN TINJAUAN', requirementsIntro: 'Setiap butir perlu kutipan sumber dan tinjauan manusia sebelum menjadi komitmen.', noChecklist: 'Belum ada checklist', noChecklistHelp: 'Buka ruang tender, unggah PDF, lalu minta Hermes menyiapkan checklist penyaringan penjualan.', goTenderWorkspace: 'Buka ruang tender', draftReview: 'DRAF UNTUK DITINJAU', sourceMaterial: 'MATERI SUMBER', documentsIntro: 'Kelompokkan setiap RFP dan lampiran dalam paket tender yang sesuai.', noDocuments: 'Belum ada dokumen', noDocumentsHelp: 'Unggah PDF tender ke ruang kerja untuk melihat status ekstraksinya.',
+      reviewQueue: 'ANTREAN TINJAUAN', requirementsIntro: 'Setiap butir perlu kutipan sumber dan tinjauan manusia sebelum menjadi komitmen.', noChecklist: 'Belum ada checklist yang dipilih', noChecklistHelp: 'Pilih ruang tender di bawah untuk melihat checklist yang sudah ada atau membuat checklist baru.', goTenderWorkspace: 'Buka ruang tender', viewChecklist: 'Lihat checklist persyaratan', buildNewChecklist: 'Buat checklist baru', draftReview: 'DRAF UNTUK DITINJAU', sourceMaterial: 'MATERI SUMBER', documentsIntro: 'Kelompokkan setiap RFP dan lampiran dalam paket tender yang sesuai.', noDocuments: 'Belum ada dokumen', noDocumentsHelp: 'Unggah PDF tender ke ruang kerja untuk melihat status ekstraksinya.',
       newPackage: 'PAKET BARU', createTenderWorkspace: 'Buat ruang tender', workspaceRule: 'Gunakan satu ruang kerja untuk satu peluang tender beserta semua berkasnya.', workspaceName: 'Nama ruang kerja', required: 'Wajib', optional: 'Opsional', workspacePlaceholder: 'mis. MASTRAN ITS - RFP', buyerOrg: 'Instansi atau pembeli', buyerPlaceholder: 'Nama instansi', closingDate: 'Batas akhir tender', cancel: 'Batal', closeDialog: 'Tutup dialog', tenderPackage: 'PAKET TENDER', sourceDocuments: 'Dokumen sumber', sourceDocumentsHelp: 'PDF asli disimpan di server ini dan teks per halaman diekstrak ke Markdown.', addTenderPdfs: 'Tambah PDF tender', dropFiles: 'Pilih atau letakkan file di sini · PDF · maks. 100 MB per file', done: 'Selesai', buildChecklist: 'Buat checklist persyaratan', buildStatus: 'STATUS VERSI', prototypeFeatures: 'Fitur prototipe ini', featureWorkspace: 'Membuat ruang tender yang tersimpan di server ini.', featureUpload: 'Mengunggah PDF tanpa mengubah berkas aslinya.', featureExtract: 'Mengekstrak Markdown per halaman agar dapat dibaca Hermes.', featureChecklist: 'Membuat checklist penyaringan penjualan beserta kutipan sumbernya.', prototypeLimit: 'Prototipe internal tanpa login. Gunakan hanya di jaringan tepercaya yang aksesnya dibatasi. Halaman hasil pindai ditandai untuk ditinjau; OCR dan tinjauan teknis penuh belum tersedia.', understood: 'Mengerti',
       created: 'Dibuat', buyer: 'Pembeli', closing: 'Batas akhir', saved: 'Tersimpan', document: 'dokumen', documentsPlural: 'dokumen', pdf: 'PDF', pdfs: 'PDF',
       savedServerReady: 'Tersimpan di server · Markdown per halaman siap', checkOcrNeeded: 'Perlu diperiksa/OCR', textMissingPages: 'Teks tidak terbaca pada halaman PDF', savedServer: 'Tersimpan di server. Markdown per halaman siap dibaca Hermes.', textExtracted: 'Teks diekstrak', reviewNeeded: 'Perlu ditinjau', selectableTextMissing: 'Teks tidak dapat dipilih', visualReview: 'Perlu OCR atau pemeriksaan visual', page: 'halaman', pages: 'halaman', pageMarkdownReady: 'Markdown per halaman siap', openWorkspace: 'Buka ruang kerja', tenderWorkspaceLabel: 'RUANG TENDER', pdfAcross: 'PDF di', tenderWorkspacePlural: 'ruang tender',
@@ -69,6 +69,7 @@
     if (workspace) {
       renderWorkspaceMeta(workspace)
       renderFiles()
+      if (detailDialog.open) syncWorkspaceChecklistActions(workspace)
     }
     if (currentChecklist) renderChecklist(currentChecklist, currentChecklistPath, false)
   }
@@ -144,9 +145,31 @@
         if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openWorkspace(card.dataset.open) }
       })
     })
+    renderRequirementsWorkspacePicker()
   }
 
-  function openWorkspace(id) {
+  function renderRequirementsWorkspacePicker() {
+    const picker = byId('requirements-workspaces')
+    if (!picker) return
+    picker.innerHTML = workspaces.map((workspace) => `<button class="secondary-button" type="button" data-requirements-workspace="${workspace.id}">${safeText(workspace.name)}</button>`).join('')
+    picker.querySelectorAll('[data-requirements-workspace]').forEach((button) => button.addEventListener('click', () => openWorkspace(button.dataset.requirementsWorkspace)))
+  }
+
+  function syncWorkspaceChecklistActions(workspace) {
+    const buildButton = byId('generate-button')
+    const viewButton = byId('view-checklist-button')
+    const hasChecklist = Boolean(workspace?.latestChecklist)
+    buildButton.textContent = hasChecklist ? t('buildNewChecklist') : t('buildChecklist')
+    buildButton.disabled = false
+    viewButton.textContent = t('viewChecklist')
+    buildButton.classList.toggle('primary-button', !hasChecklist)
+    buildButton.classList.toggle('secondary-button', hasChecklist)
+    buildButton.classList.remove('hidden')
+    viewButton.classList.toggle('hidden', !hasChecklist)
+    viewButton.disabled = false
+  }
+
+  async function openWorkspace(id) {
     const workspace = workspaces.find((item) => item.id === id)
     if (!workspace) return
     activeWorkspaceId = id
@@ -159,6 +182,20 @@
       : '<strong>Files stay on this server.</strong> Uploading stores each PDF and extracts page text here. Clicking “Build requirement checklist” asks the backend to send the extracted Markdown paths to the configured Hermes API.'
     renderFiles()
     detailDialog.showModal()
+    const action = byId('generate-button')
+    const viewButton = byId('view-checklist-button')
+    action.disabled = true
+    viewButton.disabled = true
+    action.textContent = t('starting')
+    try {
+      const latest = await api(`/api/v1/workspaces/${workspace.id}/checklist/latest`)
+      workspace.latestChecklist = latest
+    } catch (error) {
+      workspace.latestChecklist = null
+      showToast(`Could not check for an existing checklist: ${error.message}`)
+    } finally {
+      syncWorkspaceChecklistActions(workspace)
+    }
   }
 
   function openWorkspaceDialog() {
@@ -182,6 +219,8 @@
       try {
         await api(`/api/v1/workspaces/${workspace.id}/documents/${button.dataset.remove}`, { method: 'DELETE' })
         workspace.files = workspace.files.filter((file) => file.id !== button.dataset.remove)
+        workspace.latestChecklist = null
+        syncWorkspaceChecklistActions(workspace)
         renderFiles()
         renderWorkspaces()
       } catch (error) {
@@ -271,6 +310,8 @@
       accepted.forEach((file) => form.append('files', file, file.name))
       const result = await api(`/api/v1/workspaces/${workspace.id}/documents`, { method: 'POST', body: form })
       workspace.files = result.workspace.files
+      workspace.latestChecklist = null
+      syncWorkspaceChecklistActions(workspace)
       renderFiles()
       renderWorkspaces()
       const needsReview = result.documents.filter((file) => file.status === 'needs_review').length
@@ -369,8 +410,10 @@
       return
     }
     const button = byId('generate-button')
+    const viewButton = byId('view-checklist-button')
     const note = byId('processing-message')
     button.disabled = true
+    viewButton.disabled = true
     button.textContent = t('starting')
     note.textContent = t('buildQueued')
     let jobId
@@ -385,6 +428,8 @@
         await new Promise((resolve) => setTimeout(resolve, 2500))
         const job = await api(`/api/v1/jobs/${jobId}`)
         if (job.status === 'completed') {
+          workspace.latestChecklist = { checklist: job.checklist, checklistPath: job.checklistPath }
+          syncWorkspaceChecklistActions(workspace)
           renderChecklist(job.checklist, job.checklistPath)
           note.textContent = t('checklistReady')
           detailDialog.close()
@@ -400,11 +445,8 @@
       note.textContent = `Checklist was not created: ${error.message}`
       showToast(`Checklist failed: ${error.message}`)
     } finally {
-      if (!jobId || activeJobId === jobId) {
-        activeJobId = null
-        button.disabled = false
-        button.textContent = t('buildChecklist')
-      }
+      if (!jobId || activeJobId === jobId) activeJobId = null
+      syncWorkspaceChecklistActions(workspace)
     }
   }
 
@@ -457,6 +499,13 @@
   byId('detail-close').addEventListener('click', () => detailDialog.close())
   byId('detail-done').addEventListener('click', () => detailDialog.close())
   byId('generate-button').addEventListener('click', generateChecklist)
+  byId('view-checklist-button').addEventListener('click', () => {
+    const latest = activeWorkspace()?.latestChecklist
+    if (!latest) return
+    detailDialog.close()
+    renderChecklist(latest.checklist, latest.checklistPath)
+    navigate('checklist')
+  })
   byId('sort-button').addEventListener('click', () => showToast(t('sortNotice')))
   pdfInput.addEventListener('change', (event) => { addFiles(event.target.files); event.target.value = '' })
   const dropZone = byId('drop-zone')

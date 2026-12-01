@@ -16,6 +16,8 @@ Use this skill when the user asks to extract prerequisites, qualification criter
 
 ## Review sequence
 
+Determine each source's language from its extracted page text, not its filename, workspace name, or interface language. For sources primarily written in Bahasa Indonesia, write the summary, checklist requirements, evidence notes, priority reasons, review notes, coverage gaps, and questions in Bahasa Indonesia. Keep official names and source terms as written. Do not translate Indonesian source content into English. For a mixed-language package, write each item in the language of its cited source and use the dominant source language for the summary and questions. Before returning, check and correct all natural-language fields.
+
 1. Inventory the supplied files, identify document role and page count, and note missing or unreadable files.
 2. Extract requirements into atomic checklist items. Separate submission rules, pass/fail eligibility, qualification evidence, technical requirements, personnel, financial capacity, schedules, deliverables, acceptance, and ongoing service obligations.
 3. Reconcile requirements across the RFP, ToR, and annexes. Preserve differences and apparent conflicts as review flags; do not choose an authoritative interpretation unless the source explicitly establishes precedence.

@@ -66,7 +66,7 @@
 
         <section class="page-content hidden" id="view-checklist" aria-labelledby="checklist-title">
           <div class="page-heading compact-heading"><div><p class="eyebrow" data-i18n="reviewQueue">REVIEW QUEUE</p><h1 id="checklist-title" data-i18n="requirements">Requirements</h1><p class="lede" data-i18n="requirementsIntro">Candidate items need a source citation and human review before they become commitments.</p></div></div>
-          <div class="empty-state secondary-empty" id="checklist-empty"><div class="empty-illustration checklist-mark" aria-hidden="true">☷</div><h2 data-i18n="noChecklist">No checklist yet</h2><p data-i18n="noChecklistHelp">Open a tender workspace, upload its PDFs, then ask Hermes to prepare a sales screening checklist.</p><button class="text-button" type="button" data-go="workspace" data-i18n="goTenderWorkspace">Go to tender workspace</button></div>
+          <div class="empty-state secondary-empty" id="checklist-empty"><div class="empty-illustration checklist-mark" aria-hidden="true">☷</div><h2 data-i18n="noChecklist">No checklist yet</h2><p data-i18n="noChecklistHelp">Select a tender workspace below to view its checklist or create one.</p><button class="text-button" type="button" data-go="workspace" data-i18n="goTenderWorkspace">Go to tender workspace</button><div class="requirements-workspaces" id="requirements-workspaces"></div></div>
           <div class="checklist-content hidden" id="checklist-content">
             <div class="checklist-summary"><div><p class="eyebrow" data-i18n="draftReview">DRAFT FOR HUMAN REVIEW</p><p id="checklist-summary"></p><small id="checklist-path"></small></div><span class="count-chip" id="checklist-count"></span></div>
             <div id="checklist-priority-overview"></div>
@@ -110,7 +110,7 @@
       <div class="file-list" id="file-list"></div>
       <div class="upload-state" id="upload-state" role="status" aria-live="polite"></div>
       <div class="processing-note"><span class="processing-dot"></span><span id="processing-message"><strong>Files stay on this server.</strong> Uploading stores each PDF and extracts page text here. Clicking “Build requirement checklist” asks the backend to send the extracted Markdown paths to the configured Hermes API.</span></div>
-      <div class="modal-actions"><button class="secondary-button" id="detail-done" type="button" data-i18n="done">Done</button><button class="primary-button" id="generate-button" type="button" data-i18n="buildChecklist">Build requirement checklist</button></div>
+      <div class="modal-actions"><button class="secondary-button" id="detail-done" type="button" data-i18n="done">Done</button><button class="primary-button" id="generate-button" type="button" data-i18n="buildChecklist">Build requirement checklist</button><button class="primary-button hidden" id="view-checklist-button" type="button" data-i18n="viewChecklist">View requirement checklist</button></div>
     </dialog>
 
     <dialog id="about-dialog" class="modal about-modal" aria-labelledby="about-title">

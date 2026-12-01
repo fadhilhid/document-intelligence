@@ -371,6 +371,8 @@ Tender workspace: {workspace['name']}
 Sources:
 {chr(10).join(source_lines)}
 
+Language handling is mandatory. First identify each source's language from its extracted page text, not from its filename, workspace name, or the browser interface. For sources primarily written in Bahasa Indonesia, write the summary, every requirement, evidence note, priority reason, review note, coverage gap, and question in Bahasa Indonesia. Keep source terms and official names as written; do not translate Indonesian source content into English. For sources primarily written in English, keep those fields in English. If sources use different languages, write each item in the language of its cited source and use the dominant source language for the summary and questions. The browser interface language must never control checklist language. Before returning JSON, check the natural-language fields and rewrite any field that does not follow these rules.
+
 Return a compact, actionable screening checklist for the sales/bid team. Separate material decision gates from routine compliance and post-award work. Assign each item one priority, using only the tender text:
 - `critical`: a stated pass/fail or eligibility gate, bid deadline/submission rule, or omission explicitly capable of making the proposal non-responsive/disqualified.
 - `high`: a scored evaluation criterion or material financial/technical threshold that can materially affect qualification or award.
