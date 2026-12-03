@@ -11,7 +11,9 @@ This is a first-pass logical model, not a finalized schema. Use UUID identifiers
 | `document_artifacts` | Versioned Markdown/JSON/page extraction output, engine and processing metadata |
 | `document_pages` | Per-page native/OCR text, extraction method, diagnostics, searchable content |
 | `processing_jobs` | Queue state, attempts, correlation ID, safe error, timestamps |
-| `requirements` | Candidate/reviewed checklist item, category, interpretation, review state, fulfillment state, owner, due date, response |
+| `requirements` | Candidate/reviewed checklist item, category, interpretation, review state, fulfillment state, owner, due date, response, and optional structured personnel details (role, quantity, education, experience, certifications) |
+| `requirement_workflows` | v1 coordination state scoped to a completed checklist job and item: work status, division/department, PIC, coordination deadline, note, and updated timestamp; kept separate from fulfillment |
+| `requirement_workflow_notes` | Append-only coordination updates scoped to a checklist job and requirement, with creation timestamps |
 | `requirement_sources` | Many-to-many link from a requirement to one or more document/page/excerpt occurrences |
 | `requirement_evidence` | Internal evidence document/artifact reference and explanatory note |
 | `requirement_history` | Auditable changes and reviewer decisions; avoid copying whole tender text into logs |

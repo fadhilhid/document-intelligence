@@ -17,8 +17,13 @@ Each checklist row should contain:
 - **Response and evidence:** proposed response, internal evidence/document link, explanation, reviewer, owner, due date.
 - **History:** actor, time, source extraction version, and changed fields.
 
+## Coordination tracking in the v1 app
+
+Coordination progress is separate from the tender fulfillment assessment. The app stores a work status per checklist version and requirement, with a free-text division/department, optional PIC, optional coordination deadline, and coordination note. Sales can also append timestamped coordination updates, such as a reason for delay, without replacing earlier updates. Work statuses are `Not assigned`, `Not started`, `In progress`, and `Done`. A `Done` work status means the team's coordination task is complete; it does not mean the bidder fulfills the tender requirement. Fulfillment remains `Not assessed` until a human evaluates company evidence.
+
 ## Review behavior
 
+- Split requirements when the team can verify or assign each condition independently. In particular, create one checklist item per personnel role so roles such as Data Engineer and Data Scientist can be coordinated separately. Keep each role's stated quantity, education, experience, and certifications as structured details on that role's item. Do not infer missing values or internal division ownership.
 - Preserve separate source statements when their meaning or conditions differ.
 - A reviewer may combine duplicates, but the combined item retains links to every source occurrence.
 - If two documents differ, show both statements and citations. Never pick a winner based on filenames or presumed document hierarchy.

@@ -20,6 +20,8 @@ Determine each source's language from its extracted page text, not its filename,
 
 1. Inventory the supplied files, identify document role and page count, and note missing or unreadable files.
 2. Extract requirements into atomic checklist items. Separate submission rules, pass/fail eligibility, qualification evidence, technical requirements, personnel, financial capacity, schedules, deliverables, acceptance, and ongoing service obligations.
+   - Make a separate item for each condition the team can verify or assign independently. For personnel, make one item per distinct role so each role can be routed to its own division; keep that role's stated quantity, education, experience, and certifications as structured details on the same item.
+   - Keep independently verifiable eligibility conditions separate, such as business-size qualification, NIB validity, and a required KBLI code. Do not infer missing quantities, qualifications, or internal division ownership.
 3. Reconcile requirements across the RFP, ToR, and annexes. Preserve differences and apparent conflicts as review flags; do not choose an authoritative interpretation unless the source explicitly establishes precedence.
 4. For each item, record what the bidder must do, what evidence the team needs, the assessment status, and a precise source citation.
 5. Keep procurement requirements distinct from bidder-specific fulfilment. Use `Not assessed` when no company evidence was provided. Use `Needs confirmation` for ambiguous, conflicting, superseded, or poorly extracted material.

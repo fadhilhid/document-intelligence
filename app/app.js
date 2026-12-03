@@ -11,11 +11,11 @@
       created: 'Created', buyer: 'Buyer', closing: 'Closing', saved: 'Saved', document: 'document', documentsPlural: 'documents', pdf: 'PDF', pdfs: 'PDFs',
       savedServerReady: 'Saved on this server · page-marked Markdown ready', checkOcrNeeded: 'Check/OCR needed', textMissingPages: 'Text missing on PDF pages', savedServer: 'Saved on the server. Page-marked Markdown is ready for Hermes.', textExtracted: 'Text extracted', reviewNeeded: 'Review needed', selectableTextMissing: 'Selectable text missing', visualReview: 'OCR or visual review needed', page: 'page', pages: 'pages', pageMarkdownReady: 'page-marked Markdown ready', openWorkspace: 'Open workspace', tenderWorkspaceLabel: 'TENDER WORKSPACE', pdfAcross: 'PDFs across', tenderWorkspacePlural: 'tender workspaces',
       uploading: 'Uploading and extracting pages on the server…', uploadFailed: 'Upload failed', onlyPdf: 'PDF files only', exceedsLimit: 'exceeds 100 MB', savedConverted: 'Saved and converted.', docsNeedReview: 'document(s) have pages without selectable text; review/OCR is needed.', buildQueued: 'Saving a checklist job. Hermes will read the page-marked Markdown files.', starting: 'Starting…', hermesReviewing: 'Hermes is reviewing…', hermesPreparing: 'Hermes is preparing the sales screening checklist. You can close this panel; the job will continue on the server.', checklistReady: 'Checklist is ready for review.',
-      draftChecklist: 'Draft checklist for human review.', savedAs: 'Saved as', inWorkspace: 'in this workspace.', reviewCoverage: 'Review source coverage', needsReview: 'Needs review', priorityAssess: 'Priority not assessed', criticalGroup: 'Critical bid gates', criticalDesc: 'Pass/fail conditions, submission deadlines, or rules that may make a bid non-responsive.', highGroup: 'High evaluation impact', highDesc: 'Scored criteria and material thresholds that affect qualification or award.', standardGroup: 'Other bid requirements', standardDesc: 'Address these requirements; the source does not state a pass/fail or scoring impact.', afterAward: 'After award', afterAwardDesc: 'Contract delivery obligations. These are not bid/no-bid gates.', priorityMissing: 'This saved checklist has no source-grounded priority labels.',
-      criticalBadge: 'Critical gate', highBadge: 'High impact', standardBadge: 'Standard', afterAwardBadge: 'After award', whyMatters: 'Why it matters:', evidenceUnspecified: 'Evidence not specified', citationReview: 'Citation needs review', pdfPage: 'PDF p.', noDeadline: 'No deadline stated', notAssessed: 'Not assessed', priorityNotAssessedMessage: 'Priority was not assessed in this saved checklist.', rebuildSeparate: 'Rebuild it to separate disqualification risks, scored criteria, routine requirements, and post-award work.', rebuildPriorities: 'Rebuild with priorities', criticalGates: 'Critical gates', highImpact: 'High impact', otherBidItems: 'Other bid items', noChecklistItems: 'No checklist items were returned. Review the coverage notes or try again.', teamQuestions: 'Questions for the team', prioritySummary: 'Checklist priority summary',
+      draftChecklist: 'Draft checklist for human review.', savedAs: 'Saved as', inWorkspace: 'in this workspace.', reviewCoverage: 'Review source coverage', needsReview: 'Needs review', priorityAssess: 'Priority not assessed', criticalGroup: 'Critical bid gates', criticalDesc: 'Pass/fail conditions, submission deadlines, or rules that may make a bid non-responsive.', highGroup: 'High evaluation impact', highDesc: 'Scored criteria and material thresholds that affect qualification or award.', standardGroup: 'Other bid requirements', standardDesc: 'Address these requirements; the source does not state a pass/fail or scoring impact.', afterAward: 'After award', afterAwardDesc: 'Contract delivery obligations. These are not bid/no-bid gates.', priorityMissing: 'This saved checklist has no source-grounded priority labels.', personnelDetails: 'Personnel details', personnelRole: 'Position', personnelQuantity: 'Required quantity', personnelEducation: 'Education', personnelExperience: 'Experience', personnelCertifications: 'Certifications',
+      criticalBadge: 'Critical gate', highBadge: 'High impact', standardBadge: 'Standard', afterAwardBadge: 'After award', whyMatters: 'Why it matters:', evidenceUnspecified: 'Evidence not specified', citationReview: 'Citation needs review', pdfPage: 'PDF p.', noDeadline: 'No deadline stated', notAssessed: 'Not assessed', fulfillmentLabel: 'Fulfillment', priorityNotAssessedMessage: 'Priority was not assessed in this saved checklist.', rebuildSeparate: 'Rebuild it to separate disqualification risks, scored criteria, routine requirements, and post-award work.', rebuildPriorities: 'Rebuild with priorities', criticalGates: 'Critical gates', highImpact: 'High impact', otherBidItems: 'Other bid items', noChecklistItems: 'No checklist items were returned. Review the coverage notes or try again.', teamQuestions: 'Questions for the team', prioritySummary: 'Checklist priority summary', coordination: 'Coordination', coordinationProgress: 'Coordination progress', workStatusLabel: 'Follow-up status', workNotAssigned: 'Unassigned', workNotStarted: 'Not started', workInProgress: 'In progress', workDone: 'Done', division: 'Division/Department', divisionPlaceholder: 'e.g. Legal, Finance, Engineering', assignee: 'PIC', assigneePlaceholder: 'Name (optional)', coordinationDeadline: 'Deadline', coordinationNote: 'Coordination context', coordinationNotePlaceholder: 'Add context or next step', coordinationUpdates: 'Updates', noCoordinationUpdates: 'No updates yet.', updatePlaceholder: 'Add a progress update or explain a delay', addUpdate: 'Add update', addingUpdate: 'Adding…', saving: 'Saving…', saveFailed: 'Could not save', workflowSummary: '{done} done · {inProgress} in progress · {notStarted} not started · {notAssigned} unassigned', openCoordination: 'Open coordination', coordinationTask: 'TASK COORDINATION', closeDialog: 'Close dialog',
       backendUnavailable: 'DocIntel backend is unavailable', couldNotRemove: 'Could not remove document', couldNotCreate: 'Could not create workspace', pdfOnly: 'PDF files only', fileTooLarge: 'exceeds 100 MB', uploadSaved: 'PDF(s) saved to this server.', pdfsSaved: 'PDF(s) saved', failedToProcess: 'could not be processed.', uploadStatus: 'saved; processing failed', sortNotice: 'Workspaces are shown newest first in this prototype.', atLeastOnePdf: 'Upload at least one PDF before generating a checklist.',
       overviewCrumb: 'Overview', sortWorkspaces: 'Sort workspaces',
-      categoryAdministrative: 'Administrative', categoryEligibility: 'Eligibility', categoryQualification: 'Qualification', categoryTechnical: 'Technical', categoryFinancial: 'Financial', categorySchedule: 'Schedule', categoryContract: 'Contract', categoryNeedsReview: 'Needs review', noProjectDocuments: 'No PDFs have been uploaded to this project yet.',
+      categoryPersonnel: 'Personnel', categoryAdministrative: 'Administrative', categoryEligibility: 'Eligibility', categoryQualification: 'Qualification', categoryTechnical: 'Technical', categoryFinancial: 'Financial', categorySchedule: 'Schedule', categoryContract: 'Contract', categoryNeedsReview: 'Needs review', noProjectDocuments: 'No PDFs have been uploaded to this project yet.',
     },
     id: {
       workspaceNav: 'RUANG KERJA', tenderWorkspace: 'Ruang tender', requirements: 'Persyaratan', documents: 'Dokumen',
@@ -28,11 +28,11 @@
       created: 'Dibuat', buyer: 'Pembeli', closing: 'Batas akhir', saved: 'Tersimpan', document: 'dokumen', documentsPlural: 'dokumen', pdf: 'PDF', pdfs: 'PDF',
       savedServerReady: 'Tersimpan di server · Markdown per halaman siap', checkOcrNeeded: 'Perlu diperiksa/OCR', textMissingPages: 'Teks tidak terbaca pada halaman PDF', savedServer: 'Tersimpan di server. Markdown per halaman siap dibaca Hermes.', textExtracted: 'Teks diekstrak', reviewNeeded: 'Perlu ditinjau', selectableTextMissing: 'Teks tidak dapat dipilih', visualReview: 'Perlu OCR atau pemeriksaan visual', page: 'halaman', pages: 'halaman', pageMarkdownReady: 'Markdown per halaman siap', openWorkspace: 'Buka ruang kerja', tenderWorkspaceLabel: 'RUANG TENDER', pdfAcross: 'PDF di', tenderWorkspacePlural: 'ruang tender',
       uploading: 'Mengunggah dan mengekstrak halaman di server…', uploadFailed: 'Gagal mengunggah', onlyPdf: 'Hanya file PDF', exceedsLimit: 'melebihi 100 MB', savedConverted: 'Tersimpan dan dikonversi.', docsNeedReview: 'dokumen memiliki halaman tanpa teks yang dapat dipilih; perlu ditinjau atau OCR.', buildQueued: 'Menyiapkan tugas checklist. Hermes akan membaca file Markdown per halaman.', starting: 'Memulai…', hermesReviewing: 'Hermes sedang meninjau…', hermesPreparing: 'Hermes sedang menyiapkan checklist penyaringan penjualan. Panel ini boleh ditutup; proses berlanjut di server.', checklistReady: 'Checklist siap ditinjau.',
-      draftChecklist: 'Draf checklist untuk ditinjau manusia.', savedAs: 'Tersimpan sebagai', inWorkspace: 'di ruang kerja ini.', reviewCoverage: 'Tinjau cakupan sumber', needsReview: 'Perlu ditinjau', priorityAssess: 'Prioritas belum dinilai', criticalGroup: 'Syarat kritis tender', criticalDesc: 'Syarat gugur, tenggat penyerahan, atau aturan yang dapat membuat penawaran tidak responsif.', highGroup: 'Dampak besar pada evaluasi', highDesc: 'Kriteria bernilai dan ambang penting yang memengaruhi kualifikasi atau penetapan pemenang.', standardGroup: 'Persyaratan tender lainnya', standardDesc: 'Tetap dipenuhi; sumber tidak menyatakan dampak gugur atau penilaian.', afterAward: 'Setelah penetapan', afterAwardDesc: 'Kewajiban pelaksanaan kontrak. Ini bukan syarat ikut atau tidak ikut tender.', priorityMissing: 'Checklist tersimpan ini belum memiliki label prioritas berbasis sumber.',
-      criticalBadge: 'Syarat kritis', highBadge: 'Dampak besar', standardBadge: 'Standar', afterAwardBadge: 'Setelah penetapan', whyMatters: 'Alasan penting:', evidenceUnspecified: 'Bukti belum disebutkan', citationReview: 'Kutipan perlu ditinjau', pdfPage: 'PDF hlm.', noDeadline: 'Tidak ada tenggat yang disebutkan', notAssessed: 'Belum dinilai', priorityNotAssessedMessage: 'Prioritas belum dinilai pada checklist tersimpan ini.', rebuildSeparate: 'Buat ulang untuk memisahkan risiko gugur, kriteria bernilai, persyaratan rutin, dan pekerjaan setelah penetapan.', rebuildPriorities: 'Buat ulang dengan prioritas', criticalGates: 'Syarat kritis', highImpact: 'Dampak besar', otherBidItems: 'Persyaratan lainnya', noChecklistItems: 'Tidak ada butir checklist. Tinjau catatan cakupan atau coba lagi.', teamQuestions: 'Pertanyaan untuk tim', prioritySummary: 'Ringkasan prioritas checklist',
+      draftChecklist: 'Draf checklist untuk ditinjau manusia.', savedAs: 'Tersimpan sebagai', inWorkspace: 'di ruang kerja ini.', reviewCoverage: 'Tinjau cakupan sumber', needsReview: 'Perlu ditinjau', priorityAssess: 'Prioritas belum dinilai', criticalGroup: 'Syarat kritis tender', criticalDesc: 'Syarat gugur, tenggat penyerahan, atau aturan yang dapat membuat penawaran tidak responsif.', highGroup: 'Dampak besar pada evaluasi', highDesc: 'Kriteria bernilai dan ambang penting yang memengaruhi kualifikasi atau penetapan pemenang.', standardGroup: 'Persyaratan tender lainnya', standardDesc: 'Tetap dipenuhi; sumber tidak menyatakan dampak gugur atau penilaian.', afterAward: 'Setelah penetapan', afterAwardDesc: 'Kewajiban pelaksanaan kontrak. Ini bukan syarat ikut atau tidak ikut tender.', priorityMissing: 'Checklist tersimpan ini belum memiliki label prioritas berbasis sumber.', personnelDetails: 'Detail tenaga ahli', personnelRole: 'Posisi', personnelQuantity: 'Jumlah', personnelEducation: 'Pendidikan', personnelExperience: 'Pengalaman', personnelCertifications: 'Sertifikasi',
+      criticalBadge: 'Syarat kritis', highBadge: 'Dampak besar', standardBadge: 'Standar', afterAwardBadge: 'Setelah penetapan', whyMatters: 'Alasan penting:', evidenceUnspecified: 'Bukti belum disebutkan', citationReview: 'Kutipan perlu ditinjau', pdfPage: 'PDF hlm.', noDeadline: 'Tidak ada tenggat yang disebutkan', notAssessed: 'Belum dinilai', fulfillmentLabel: 'Pemenuhan', priorityNotAssessedMessage: 'Prioritas belum dinilai pada checklist tersimpan ini.', rebuildSeparate: 'Buat ulang untuk memisahkan risiko gugur, kriteria bernilai, persyaratan rutin, dan pekerjaan setelah penetapan.', rebuildPriorities: 'Buat ulang dengan prioritas', criticalGates: 'Syarat kritis', highImpact: 'Dampak besar', otherBidItems: 'Persyaratan lainnya', noChecklistItems: 'Tidak ada butir checklist. Tinjau catatan cakupan atau coba lagi.', teamQuestions: 'Pertanyaan untuk tim', prioritySummary: 'Ringkasan prioritas checklist', coordination: 'Koordinasi', coordinationProgress: 'Progres koordinasi', workStatusLabel: 'Status tindak lanjut', workNotAssigned: 'Belum ditugaskan', workNotStarted: 'Belum dimulai', workInProgress: 'Dalam proses', workDone: 'Selesai', division: 'Divisi/Departemen', divisionPlaceholder: 'mis. Legal, Keuangan, Teknik', assignee: 'PIC', assigneePlaceholder: 'Nama (opsional)', coordinationDeadline: 'Tenggat', coordinationNote: 'Konteks koordinasi', coordinationNotePlaceholder: 'Tambahkan konteks atau langkah berikutnya', coordinationUpdates: 'Catatan pembaruan', noCoordinationUpdates: 'Belum ada pembaruan.', updatePlaceholder: 'Tulis perkembangan atau alasan keterlambatan', addUpdate: 'Tambah catatan', addingUpdate: 'Menambahkan…', saving: 'Menyimpan…', saveFailed: 'Gagal menyimpan', workflowSummary: '{done} selesai · {inProgress} dalam proses · {notStarted} belum dimulai · {notAssigned} belum ditugaskan', openCoordination: 'Buka koordinasi', coordinationTask: 'KOORDINASI TUGAS', closeDialog: 'Tutup dialog',
       backendUnavailable: 'Backend DocIntel tidak tersedia', couldNotRemove: 'Dokumen tidak dapat dihapus', couldNotCreate: 'Ruang kerja tidak dapat dibuat', pdfOnly: 'Hanya file PDF', fileTooLarge: 'melebihi 100 MB', uploadSaved: 'PDF tersimpan di server.', pdfsSaved: 'PDF tersimpan', failedToProcess: 'gagal diproses.', uploadStatus: 'tersimpan; pemrosesan gagal', sortNotice: 'Ruang kerja ditampilkan dari yang terbaru pada prototipe ini.', atLeastOnePdf: 'Unggah setidaknya satu PDF sebelum membuat checklist.',
       overviewCrumb: 'Ringkasan', sortWorkspaces: 'Urutkan ruang kerja',
-      categoryAdministrative: 'Administratif', categoryEligibility: 'Kelayakan', categoryQualification: 'Kualifikasi', categoryTechnical: 'Teknis', categoryFinancial: 'Keuangan', categorySchedule: 'Jadwal', categoryContract: 'Kontrak', categoryNeedsReview: 'Perlu ditinjau', noProjectDocuments: 'Belum ada PDF yang diunggah ke project ini.',
+      categoryPersonnel: 'Tenaga ahli', categoryAdministrative: 'Administratif', categoryEligibility: 'Kelayakan', categoryQualification: 'Kualifikasi', categoryTechnical: 'Teknis', categoryFinancial: 'Keuangan', categorySchedule: 'Jadwal', categoryContract: 'Kontrak', categoryNeedsReview: 'Perlu ditinjau', noProjectDocuments: 'Belum ada PDF yang diunggah ke project ini.',
     },
   }
   let language = localStorage.getItem('docintel.language') === 'id' ? 'id' : 'en'
@@ -43,10 +43,15 @@
   let currentChecklistPath = ''
   let toastTimer
   let activeJobId = null
+  let currentChecklistJobId = null
+  let currentChecklistWorkflow = {}
+  const workflowSaveTimers = new Map()
+  const workflowSaveQueues = new Map()
   const byId = (id) => document.getElementById(id)
   const workspaceDialog = byId('workspace-dialog')
   const detailDialog = byId('detail-dialog')
   const aboutDialog = byId('about-dialog')
+  const coordinationDialog = byId('coordination-dialog')
   const pdfInput = byId('pdf-input')
   const workspaceForm = byId('workspace-form')
 
@@ -331,16 +336,26 @@
     }
   }
 
-  function renderChecklist(checklist, savedPath = '', remember = true) {
+  function renderChecklist(checklist, savedPath = '', remember = true, jobId = null, workflow = {}) {
     const empty = byId('checklist-empty')
     const content = byId('checklist-content')
     if (!checklist) {
-      if (remember) { currentChecklist = null; currentChecklistPath = '' }
+      if (remember) {
+        currentChecklist = null
+        currentChecklistPath = ''
+        currentChecklistJobId = null
+        currentChecklistWorkflow = {}
+      }
       empty.classList.remove('hidden')
       content.classList.add('hidden')
       return
     }
-    if (remember) { currentChecklist = checklist; currentChecklistPath = savedPath }
+    if (remember) {
+      currentChecklist = checklist
+      currentChecklistPath = savedPath
+      currentChecklistJobId = jobId
+      currentChecklistWorkflow = workflow || {}
+    }
     empty.classList.add('hidden')
     content.classList.remove('hidden')
     byId('checklist-summary').textContent = checklist.summary || t('draftChecklist')
@@ -368,6 +383,29 @@
       ? `<div class="priority-legacy-note"><div><strong>${t('priorityNotAssessedMessage')}</strong><p>${t('rebuildSeparate')}</p></div>${activeWorkspaceId ? `<button class="secondary-button" type="button" data-rebuild-checklist>${t('rebuildPriorities')}</button>` : ''}</div>`
       : `<div class="priority-counts" aria-label="${t('prioritySummary')}"><div class="priority-count critical-count"><strong>${counts.critical}</strong><span>${t('criticalGates')}</span></div><div class="priority-count high-count"><strong>${counts.high}</strong><span>${t('highImpact')}</span></div><div class="priority-count standard-count"><strong>${counts.standard}</strong><span>${t('otherBidItems')}</span></div><div class="priority-count post-award-count"><strong>${counts.post_award}</strong><span>${t('afterAward')}</span></div></div>`
 
+    const workflowState = (itemId) => currentChecklistWorkflow[itemId] || { workStatus: 'not_assigned', division: '', assignee: '', deadline: '', note: '' }
+    const workStatusLabel = (value) => ({ not_assigned: t('workNotAssigned'), not_started: t('workNotStarted'), in_progress: t('workInProgress'), done: t('workDone') })[value] || t('workNotAssigned')
+    const workflowCounts = items.reduce((result, item) => {
+      const state = workflowState(item.id)
+      const status = ['not_assigned', 'not_started', 'in_progress', 'done'].includes(state.workStatus) ? state.workStatus : 'not_assigned'
+      result[status] += 1
+      return result
+    }, { not_assigned: 0, not_started: 0, in_progress: 0, done: 0 })
+    const summaryText = t('workflowSummary')
+      .replace('{done}', workflowCounts.done)
+      .replace('{inProgress}', workflowCounts.in_progress)
+      .replace('{notStarted}', workflowCounts.not_started)
+      .replace('{notAssigned}', workflowCounts.not_assigned)
+    byId('checklist-coordination-summary').innerHTML = items.length
+      ? `<div class="coordination-overview"><div><strong>${t('coordinationProgress')}</strong><span>${workflowCounts.done}/${items.length} ${t('workDone')}</span></div><progress max="${items.length}" value="${workflowCounts.done}" aria-label="${t('coordinationProgress')}"></progress><small>${summaryText}</small></div>`
+      : ''
+
+    const categoryKeys = { personnel: 'categoryPersonnel', administrative: 'categoryAdministrative', eligibility: 'categoryEligibility', qualification: 'categoryQualification', technical: 'categoryTechnical', financial: 'categoryFinancial', schedule: 'categorySchedule', contract: 'categoryContract', 'needs review': 'categoryNeedsReview' }
+    const categoryOf = (item) => {
+      if (item.personnel && typeof item.personnel === 'object') return 'personnel'
+      const category = String(item.category || 'needs review').toLowerCase()
+      return categoryKeys[category] ? category : 'needs review'
+    }
     const itemMarkup = (item) => {
       const priority = priorityOf(item)
       const source = item.source || {}
@@ -375,15 +413,29 @@
       const citation = [source.document, pageLabel, source.section].filter(Boolean).join(' · ')
       const priorityLabels = { critical: t('criticalBadge'), high: t('highBadge'), standard: t('standardBadge'), post_award: t('afterAwardBadge'), unclassified: t('priorityAssess') }
       const phase = item.phase === 'post_award' ? t('afterAwardBadge') : language === 'id' ? 'Penawaran' : 'Bid'
-      const categoryKeys = { administrative: 'categoryAdministrative', eligibility: 'categoryEligibility', qualification: 'categoryQualification', technical: 'categoryTechnical', financial: 'categoryFinancial', schedule: 'categorySchedule', contract: 'categoryContract', 'needs review': 'categoryNeedsReview' }
-      const category = categoryKeys[String(item.category || '').toLowerCase()]
+      const category = categoryKeys[categoryOf(item)]
       const status = String(item.status || '').toLowerCase() === 'not assessed' ? t('notAssessed') : item.status || t('notAssessed')
-      return `<article class="requirement-row"><div class="requirement-topline"><span class="requirement-id">${safeText(item.id)}</span><span class="priority-badge priority-${priority}">${priorityLabels[priority]}</span><span class="requirement-category">${safeText(category ? t(category) : item.category)}</span><span class="requirement-phase">${phase}</span></div><h3>${safeText(item.requirement)}</h3><p>${safeText(item.evidence || t('evidenceUnspecified'))}</p>${item.priority_reason ? `<p class="priority-reason"><strong>${t('whyMatters')}</strong> ${safeText(item.priority_reason)}</p>` : ''}<div class="requirement-footer"><span>${safeText(citation)}</span><span>${safeText(item.deadline || t('noDeadline'))} · ${safeText(status)}</span></div>${item.review_note ? `<p class="requirement-review">${safeText(item.review_note)}</p>` : ''}</article>`
+      const personnel = item.personnel && typeof item.personnel === 'object' ? item.personnel : null
+      const personnelFields = personnel ? [
+        ['personnelRole', personnel.role],
+        ['personnelQuantity', personnel.quantity],
+        ['personnelEducation', personnel.education],
+        ['personnelExperience', personnel.experience],
+        ['personnelCertifications', personnel.certifications],
+      ].filter(([, value]) => value) : []
+      const personnelMarkup = personnelFields.length ? `<section class="personnel-details"><h4>${t('personnelDetails')}</h4><dl>${personnelFields.map(([label, value]) => `<div><dt>${t(label)}</dt><dd>${safeText(value)}</dd></div>`).join('')}</dl></section>` : ''
+      const state = workflowState(item.id)
+      const coordination = currentChecklistJobId ? `<div class="requirement-coordination"><div class="coordination-preview"><span class="coordination-state">${safeText(workStatusLabel(state.workStatus))}${state.division ? ` · ${safeText(state.division)}` : ''}</span><button class="quiet-button coordination-open" type="button" data-open-coordination="${safeText(item.id)}">${t('openCoordination')} <span aria-hidden="true">↗</span></button></div></div>` : ''
+      const compactTitle = personnel?.role || item.requirement
+      const compactFacts = [personnel?.quantity ? `${t('personnelQuantity')}: ${personnel.quantity}` : '', workStatusLabel(state.workStatus), state.division || ''].filter(Boolean)
+      const compactMeta = `<small>${safeText(compactFacts.join(' · '))}</small>`
+      return `<details class="requirement-row compact-requirement"><summary class="compact-requirement-summary"><span class="requirement-id">${safeText(item.id)}</span><span class="priority-badge priority-${priority}">${priorityLabels[priority]}</span><span class="compact-requirement-title"><strong>${safeText(compactTitle)}</strong>${compactMeta}</span><span class="accordion-chevron" aria-hidden="true">⌄</span></summary><div class="requirement-detail"><div class="requirement-topline"><span class="requirement-category">${safeText(category ? t(category) : item.category)}</span><span class="requirement-phase">${phase}</span></div><h3>${safeText(item.requirement)}</h3>${personnelMarkup}<p>${safeText(item.evidence || t('evidenceUnspecified'))}</p>${item.priority_reason ? `<p class="priority-reason"><strong>${t('whyMatters')}</strong> ${safeText(item.priority_reason)}</p>` : ''}<div class="requirement-footer"><span>${safeText(citation)}</span><span>${safeText(item.deadline || t('noDeadline'))} · ${t('fulfillmentLabel')}: ${safeText(status)}</span></div>${item.review_note ? `<p class="requirement-review">${safeText(item.review_note)}</p>` : ''}${coordination}</div></details>`
     }
-    byId('checklist-items').innerHTML = groupDefinitions.map((group) => {
-      const groupItems = items.filter((item) => priorityOf(item) === group.key)
+    const categoryOrder = ['personnel', 'eligibility', 'qualification', 'administrative', 'technical', 'financial', 'schedule', 'contract', 'needs review']
+    byId('checklist-items').innerHTML = categoryOrder.map((categoryKey) => {
+      const groupItems = items.filter((item) => categoryOf(item) === categoryKey)
       if (!groupItems.length) return ''
-      return `<section class="requirement-group"><header><div><h2>${group.title}</h2><p>${group.description}</p></div><span class="count-chip">${groupItems.length}</span></header><div class="requirement-group-items">${groupItems.map(itemMarkup).join('')}</div></section>`
+      return `<details class="requirement-category-group"><summary><span>${t(categoryKeys[categoryKey] || 'categoryNeedsReview')}</span><span class="count-chip" aria-label="${groupItems.length} ${t('requirements')}">${groupItems.length}</span><span class="accordion-chevron" aria-hidden="true">⌄</span></summary><div class="requirement-group-items">${groupItems.map(itemMarkup).join('')}</div></details>`
     }).join('') || `<p class="muted-copy">${t('noChecklistItems')}</p>`
     const rebuildButton = byId('checklist-items').querySelector('[data-rebuild-checklist]') || byId('checklist-priority-overview').querySelector('[data-rebuild-checklist]')
     rebuildButton?.addEventListener('click', () => openWorkspace(activeWorkspaceId))
@@ -391,12 +443,160 @@
     byId('checklist-questions').innerHTML = questions.length
       ? `<h3>${t('teamQuestions')}</h3><ul>${questions.map((question) => `<li>${safeText(question)}</li>`).join('')}</ul>`
       : ''
+    bindWorkflowEditor(currentChecklistJobId)
+  }
+
+  function bindWorkflowEditor(jobId) {
+    if (!jobId) return
+    const dialog = byId('coordination-dialog')
+    byId('checklist-items').querySelectorAll('[data-open-coordination]').forEach((button) => {
+      button.addEventListener('click', () => openCoordinationDialog(jobId, button.dataset.openCoordination, button.closest('.requirement-row')))
+    })
+    dialog.querySelectorAll('[data-workflow-field]').forEach((field) => {
+      field.oninput = () => {
+        const itemId = dialog.dataset.itemId
+        const card = dialog._requirementCard
+        const key = `${jobId}:${itemId}`
+        clearTimeout(workflowSaveTimers.get(key))
+        workflowSaveTimers.set(key, setTimeout(() => {
+          workflowSaveTimers.delete(key)
+          saveWorkflowState(jobId, itemId, dialog, card)
+        }, 700))
+      }
+      field.onchange = () => {
+        const itemId = dialog.dataset.itemId
+        const key = `${jobId}:${itemId}`
+        clearTimeout(workflowSaveTimers.get(key))
+        workflowSaveTimers.delete(key)
+        saveWorkflowState(jobId, itemId, dialog, dialog._requirementCard)
+      }
+    })
+  }
+
+  function openCoordinationDialog(jobId, itemId, card) {
+    const dialog = byId('coordination-dialog')
+    const item = (currentChecklist?.items || []).find((entry) => String(entry.id) === String(itemId))
+    if (!item) return
+    const previousItemId = dialog.dataset.itemId
+    const previousJobId = dialog.dataset.jobId
+    if (previousItemId && previousJobId) {
+      const previousKey = `${previousJobId}:${previousItemId}`
+      if (workflowSaveTimers.has(previousKey)) {
+        clearTimeout(workflowSaveTimers.get(previousKey))
+        workflowSaveTimers.delete(previousKey)
+        saveWorkflowState(previousJobId, previousItemId, dialog, dialog._requirementCard)
+      }
+    }
+    const state = currentChecklistWorkflow[itemId] || { workStatus: 'not_assigned', division: '', assignee: '', deadline: '', note: '' }
+    dialog.dataset.itemId = itemId
+    dialog.dataset.jobId = jobId
+    dialog._requirementCard = card
+    byId('coordination-item-id').textContent = item.id
+    byId('coordination-item-title').textContent = item.requirement || ''
+    byId('coordination-item-evidence').textContent = item.evidence || t('evidenceUnspecified')
+    const source = item.source || {}
+    const pageLabel = Array.isArray(source.pages) && source.pages.length ? `${t('pdfPage')} ${source.pages.join(', ')}` : t('citationReview')
+    byId('coordination-item-source').textContent = [source.document, pageLabel, source.section].filter(Boolean).join(' · ')
+    const values = { workStatus: state.workStatus || 'not_assigned', division: state.division || '', assignee: state.assignee || '', deadline: state.deadline || '', note: state.note || '' }
+    dialog.querySelectorAll('[data-workflow-field]').forEach((field) => { field.value = values[field.dataset.workflowField] || '' })
+    byId('coordination-update-text').value = ''
+    byId('coordination-update-state').textContent = ''
+    renderCoordinationNotes(state.notes || [])
+    byId('coordination-save-state').textContent = state.updatedAt ? t('saved') : ''
+    dialog.showModal()
+  }
+
+  function renderCoordinationNotes(notes) {
+    const container = byId('coordination-note-list')
+    container.innerHTML = notes.length
+      ? notes.map((entry) => {
+        const createdAt = new Date(entry.createdAt)
+        const timestamp = Number.isNaN(createdAt.getTime()) ? entry.createdAt : createdAt.toLocaleString(language === 'id' ? 'id-ID' : 'en-US', { dateStyle: 'medium', timeStyle: 'short' })
+        return `<article class="coordination-note-entry"><time datetime="${safeText(entry.createdAt)}">${safeText(timestamp)}</time><p>${safeText(entry.note)}</p></article>`
+      }).join('')
+      : `<p class="coordination-no-updates">${t('noCoordinationUpdates')}</p>`
+  }
+
+  async function addCoordinationNote() {
+    const dialog = byId('coordination-dialog')
+    const itemId = dialog.dataset.itemId
+    const jobId = dialog.dataset.jobId
+    const note = byId('coordination-update-text').value.trim()
+    if (!itemId || !jobId || !note) return
+    const button = byId('coordination-add-update')
+    const stateLabel = byId('coordination-update-state')
+    button.disabled = true
+    stateLabel.textContent = t('addingUpdate')
+    try {
+      const result = await api(`/api/v1/jobs/${jobId}/requirements/${encodeURIComponent(itemId)}/workflow/notes`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ note }),
+      })
+      const workflow = currentChecklistWorkflow[itemId] || { workStatus: 'not_assigned', division: '', assignee: '', deadline: '', note: '' }
+      workflow.notes = [result.note, ...(workflow.notes || [])]
+      currentChecklistWorkflow[itemId] = workflow
+      if (dialog.dataset.itemId === itemId) {
+        byId('coordination-update-text').value = ''
+        renderCoordinationNotes(workflow.notes)
+        stateLabel.textContent = t('saved')
+      }
+    } catch (error) {
+      if (dialog.dataset.itemId === itemId) stateLabel.textContent = `${t('saveFailed')}: ${error.message}`
+    } finally {
+      button.disabled = false
+    }
+  }
+
+  function saveWorkflowState(jobId, itemId, editor, card) {
+    const queueKey = `${jobId}:${itemId}`
+    const previous = workflowSaveQueues.get(queueKey) || Promise.resolve()
+    const payload = Object.fromEntries(Array.from(editor.querySelectorAll('[data-workflow-field]'), (field) => [field.dataset.workflowField, field.value]))
+    const save = previous.catch(() => {}).then(() => persistWorkflowState(jobId, itemId, payload, editor.querySelector('[data-workflow-save-state]'), card))
+    workflowSaveQueues.set(queueKey, save)
+    return save.finally(() => {
+      if (workflowSaveQueues.get(queueKey) === save) workflowSaveQueues.delete(queueKey)
+    })
+  }
+
+  async function persistWorkflowState(jobId, itemId, payload, stateLabel, card) {
+    const timerKey = `${jobId}:${itemId}`
+    clearTimeout(workflowSaveTimers.get(timerKey))
+    if (stateLabel) stateLabel.textContent = t('saving')
+    try {
+      const result = await api(`/api/v1/jobs/${jobId}/requirements/${encodeURIComponent(itemId)}/workflow`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      })
+      currentChecklistWorkflow[itemId] = { ...result.workflow, notes: currentChecklistWorkflow[itemId]?.notes || [] }
+      if (stateLabel) stateLabel.textContent = t('saved')
+      const statusLabel = card?.querySelector('.coordination-state')
+      if (statusLabel) statusLabel.textContent = `${({ not_assigned: t('workNotAssigned'), not_started: t('workNotStarted'), in_progress: t('workInProgress'), done: t('workDone') })[result.workflow.workStatus] || t('workNotAssigned')}${result.workflow.division ? ` · ${result.workflow.division}` : ''}`
+      renderChecklistCoordinationSummary()
+    } catch (error) {
+      if (stateLabel) stateLabel.textContent = `${t('saveFailed')}: ${error.message}`
+    }
+  }
+
+  function renderChecklistCoordinationSummary() {
+    const items = Array.isArray(currentChecklist?.items) ? currentChecklist.items : []
+    if (!items.length) return
+    const counts = items.reduce((result, item) => {
+      const state = currentChecklistWorkflow[item.id] || { workStatus: 'not_assigned' }
+      const status = ['not_assigned', 'not_started', 'in_progress', 'done'].includes(state.workStatus) ? state.workStatus : 'not_assigned'
+      result[status] += 1
+      return result
+    }, { not_assigned: 0, not_started: 0, in_progress: 0, done: 0 })
+    const summary = t('workflowSummary').replace('{done}', counts.done).replace('{inProgress}', counts.in_progress).replace('{notStarted}', counts.not_started).replace('{notAssigned}', counts.not_assigned)
+    const container = byId('checklist-coordination-summary')
+    container.innerHTML = `<div class="coordination-overview"><div><strong>${t('coordinationProgress')}</strong><span>${counts.done}/${items.length} ${t('workDone')}</span></div><progress max="${items.length}" value="${counts.done}" aria-label="${t('coordinationProgress')}"></progress><small>${summary}</small></div>`
   }
 
   async function loadLatestChecklist(workspaceId) {
     try {
       const latest = await api(`/api/v1/workspaces/${workspaceId}/checklist/latest`)
-      renderChecklist(latest?.checklist, latest?.checklistPath)
+      renderChecklist(latest?.checklist, latest?.checklistPath, true, latest?.jobId, latest?.workflow)
     } catch (error) {
       renderChecklist(null)
       showToast(`Could not load checklist: ${error.message}`)
@@ -430,7 +630,7 @@
         if (job.status === 'completed') {
           workspace.latestChecklist = { checklist: job.checklist, checklistPath: job.checklistPath }
           syncWorkspaceChecklistActions(workspace)
-          renderChecklist(job.checklist, job.checklistPath)
+          renderChecklist(job.checklist, job.checklistPath, true, job.id, job.workflow)
           note.textContent = t('checklistReady')
           detailDialog.close()
           navigate('checklist')
@@ -496,6 +696,17 @@
   byId('about-button').addEventListener('click', () => aboutDialog.showModal())
   byId('about-close').addEventListener('click', () => aboutDialog.close())
   byId('about-done').addEventListener('click', () => aboutDialog.close())
+  byId('coordination-close').addEventListener('click', () => coordinationDialog.close())
+  byId('coordination-done').addEventListener('click', () => coordinationDialog.close())
+  byId('coordination-add-update').addEventListener('click', addCoordinationNote)
+  coordinationDialog.addEventListener('close', () => {
+    const { itemId, jobId } = coordinationDialog.dataset
+    const timerKey = `${jobId}:${itemId}`
+    if (!workflowSaveTimers.has(timerKey)) return
+    clearTimeout(workflowSaveTimers.get(timerKey))
+    workflowSaveTimers.delete(timerKey)
+    saveWorkflowState(jobId, itemId, coordinationDialog, coordinationDialog._requirementCard)
+  })
   byId('detail-close').addEventListener('click', () => detailDialog.close())
   byId('detail-done').addEventListener('click', () => detailDialog.close())
   byId('generate-button').addEventListener('click', generateChecklist)
@@ -503,7 +714,7 @@
     const latest = activeWorkspace()?.latestChecklist
     if (!latest) return
     detailDialog.close()
-    renderChecklist(latest.checklist, latest.checklistPath)
+    renderChecklist(latest.checklist, latest.checklistPath, true, latest.jobId, latest.workflow)
     navigate('checklist')
   })
   byId('sort-button').addEventListener('click', () => showToast(t('sortNotice')))
@@ -514,7 +725,7 @@
   dropZone.addEventListener('drop', (event) => { event.preventDefault(); dropZone.classList.remove('dragging'); addFiles(event.dataTransfer.files) })
   dropZone.addEventListener('keydown', (event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); pdfInput.click() } })
 
-  ;[workspaceDialog, detailDialog, aboutDialog].forEach((dialog) => dialog.addEventListener('click', (event) => {
+  ;[workspaceDialog, detailDialog, aboutDialog, coordinationDialog].forEach((dialog) => dialog.addEventListener('click', (event) => {
     const rect = dialog.getBoundingClientRect()
     const outside = event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom
     if (outside) dialog.close()

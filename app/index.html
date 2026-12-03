@@ -6,9 +6,9 @@
     <meta name="theme-color" content="#f5f4ee" />
     <meta name="description" content="A source-linked tender review workspace for sales teams." />
     <title>DocIntel · Tender desk</title>
-    <link rel="stylesheet" href="./styles.css?v=20261125-sidebar-reflow" />
-    <link rel="stylesheet" href="./workflow.css?v=20261125-sidebar-reflow" />
-    <script src="./app.js?v=20261125-sidebar-reflow" defer></script>
+    <link rel="stylesheet" href="./styles.css?v=20261203-documents-button-size" />
+    <link rel="stylesheet" href="./workflow.css?v=20261203-documents-button-compact" />
+    <script src="./app.js?v=20261203-documents-button-size" defer></script>
   </head>
   <body>
     <div class="app-shell">
@@ -70,6 +70,7 @@
           <div class="checklist-content hidden" id="checklist-content">
             <div class="checklist-summary"><div><p class="eyebrow" data-i18n="draftReview">DRAFT FOR HUMAN REVIEW</p><p id="checklist-summary"></p><small id="checklist-path"></small></div><span class="count-chip" id="checklist-count"></span></div>
             <div id="checklist-priority-overview"></div>
+            <div id="checklist-coordination-summary"></div>
             <div id="checklist-gaps"></div>
             <div class="requirement-list" id="checklist-items"></div>
             <div class="checklist-questions" id="checklist-questions"></div>
@@ -118,6 +119,26 @@
       <ul><li data-i18n="featureWorkspace">Create persistent tender workspaces on this server.</li><li data-i18n="featureUpload">Upload PDFs and keep the original files unchanged.</li><li data-i18n="featureExtract">Extract page-marked Markdown on the server for Hermes to read.</li><li data-i18n="featureChecklist">Generate a sales screening checklist and review its source citations.</li></ul>
       <p class="about-limit" data-i18n="prototypeLimit">Internal prototype: it has no sign-in. Only expose it inside a trusted, access-controlled network. Scanned pages are flagged for review; OCR and full technical compliance review are not connected.</p>
       <div class="modal-actions"><button class="primary-button" id="about-done" type="button" data-i18n="understood">Understood</button></div>
+    </dialog>
+
+    <dialog id="coordination-dialog" class="modal coordination-dialog" aria-labelledby="coordination-dialog-title">
+      <div class="modal-head"><div><p class="eyebrow" data-i18n="coordinationTask">TASK COORDINATION</p><span id="coordination-item-id" class="requirement-id"></span><h2 id="coordination-dialog-title" data-i18n="coordination">Coordination</h2></div><button class="icon-button" id="coordination-close" type="button" aria-label="Close dialog" data-i18n-aria="closeDialog">×</button></div>
+      <div class="coordination-context"><h3 id="coordination-item-title"></h3><p id="coordination-item-evidence"></p><small id="coordination-item-source"></small></div>
+      <div class="coordination-fields">
+        <label><span data-i18n="workStatusLabel">Follow-up status</span><select data-workflow-field="workStatus"><option value="not_assigned" data-i18n="workNotAssigned">Unassigned</option><option value="not_started" data-i18n="workNotStarted">Not started</option><option value="in_progress" data-i18n="workInProgress">In progress</option><option value="done" data-i18n="workDone">Done</option></select></label>
+        <label><span data-i18n="division">Division/Department</span><input data-workflow-field="division" maxlength="120" placeholder="e.g. Legal, Finance, Engineering" data-i18n-placeholder="divisionPlaceholder" /></label>
+        <label><span data-i18n="assignee">PIC</span><input data-workflow-field="assignee" maxlength="120" placeholder="Name (optional)" data-i18n-placeholder="assigneePlaceholder" /></label>
+        <label><span data-i18n="coordinationDeadline">Deadline</span><input data-workflow-field="deadline" type="date" /></label>
+        <label class="coordination-note-field"><span data-i18n="coordinationNote">Coordination note</span><textarea data-workflow-field="note" maxlength="2000" rows="3" placeholder="Add context or next step" data-i18n-placeholder="coordinationNotePlaceholder"></textarea></label>
+        <small class="workflow-save-state" id="coordination-save-state" data-workflow-save-state aria-live="polite"></small>
+      </div>
+      <section class="coordination-updates" aria-labelledby="coordination-updates-title">
+        <h3 id="coordination-updates-title" data-i18n="coordinationUpdates">Updates</h3>
+        <div id="coordination-note-list" class="coordination-note-list" aria-live="polite"></div>
+        <label class="coordination-update-input"><span class="sr-only" data-i18n="coordinationUpdates">Updates</span><textarea id="coordination-update-text" maxlength="2000" rows="2" placeholder="Add a progress update or explain a delay" data-i18n-placeholder="updatePlaceholder"></textarea></label>
+        <div class="coordination-update-actions"><small id="coordination-update-state" aria-live="polite"></small><button class="secondary-button" id="coordination-add-update" type="button" data-i18n="addUpdate">Add update</button></div>
+      </section>
+      <div class="modal-actions"><button class="secondary-button" id="coordination-done" type="button" data-i18n="done">Done</button></div>
     </dialog>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
   </body>

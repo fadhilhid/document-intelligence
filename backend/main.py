@@ -7,9 +7,9 @@ import sqlite3
 import unicodedata
 import uuid
 from contextlib import contextmanager
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
-from typing import Any, Iterator
+from typing import Any, Iterator, Literal
 
 import fitz
 import httpx
@@ -42,6 +42,18 @@ class WorkspaceCreate(BaseModel):
     name: str = Field(min_length=1, max_length=120)
     buyer: str = Field(default="", max_length=120)
     closingDate: str = Field(default="", max_length=20)
+
+
+class RequirementWorkflowUpdate(BaseModel):
+    workStatus: Literal["not_assigned", "not_started", "in_progress", "done"] = "not_assigned"
+    division: str = Field(default="", max_length=120)
+    assignee: str = Field(default="", max_length=120)
+    deadline: str = Field(default="", max_length=10)
+    note: str = Field(default="", max_length=2000)
+
+
+class RequirementWorkflowNoteCreate(BaseModel):
+    note: str = Field(min_length=1, max_length=2000)
 
 
 def utc_now() -> str:
@@ -95,8 +107,30 @@ def init_db() -> None:
                 created_at TEXT NOT NULL,
                 updated_at TEXT NOT NULL
             );
+            CREATE TABLE IF NOT EXISTS requirement_workflows (
+                job_id TEXT NOT NULL REFERENCES jobs(id) ON DELETE CASCADE,
+                item_id TEXT NOT NULL,
+                work_status TEXT NOT NULL DEFAULT 'not_assigned',
+                division TEXT NOT NULL DEFAULT '',
+                assignee TEXT NOT NULL DEFAULT '',
+                deadline TEXT NOT NULL DEFAULT '',
+                note TEXT NOT NULL DEFAULT '',
+                updated_at TEXT NOT NULL,
+                PRIMARY KEY (job_id, item_id)
+            );
+            CREATE TABLE IF NOT EXISTS requirement_workflow_notes (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                job_id TEXT NOT NULL,
+                item_id TEXT NOT NULL,
+                note TEXT NOT NULL,
+                created_at TEXT NOT NULL,
+                FOREIGN KEY (job_id, item_id) REFERENCES requirement_workflows(job_id, item_id) ON DELETE CASCADE
+            );
             """
         )
+        workflow_columns = {row["name"] for row in db.execute("PRAGMA table_info(requirement_workflows)")}
+        if "deadline" not in workflow_columns:
+            db.execute("ALTER TABLE requirement_workflows ADD COLUMN deadline TEXT NOT NULL DEFAULT ''")
         db.execute(
             "UPDATE jobs SET status='failed', error_message='The server restarted before this job finished.', updated_at=? WHERE status IN ('queued','processing')",
             (utc_now(),),
@@ -104,6 +138,49 @@ def init_db() -> None:
 
 
 init_db()
+
+
+def get_requirement_workflows(job_id: str, checklist: dict[str, Any] | None) -> dict[str, dict[str, Any]]:
+    items = checklist.get("items", []) if isinstance(checklist, dict) else []
+    states = {
+        str(item.get("id")): {
+            "workStatus": "not_assigned",
+            "division": "",
+            "assignee": "",
+            "deadline": "",
+            "note": "",
+            "updatedAt": "",
+            "notes": [],
+        }
+        for item in items
+        if isinstance(item, dict) and item.get("id")
+    }
+    if not states:
+        return states
+    with db_connect() as db:
+        rows = db.execute(
+            "SELECT item_id,work_status,division,assignee,deadline,note,updated_at FROM requirement_workflows WHERE job_id=?",
+            (job_id,),
+        ).fetchall()
+        notes = db.execute(
+            "SELECT item_id,note,created_at FROM requirement_workflow_notes WHERE job_id=? ORDER BY created_at DESC,id DESC",
+            (job_id,),
+        ).fetchall()
+    for row in rows:
+        if row["item_id"] in states:
+            states[row["item_id"]] = {
+                "workStatus": row["work_status"],
+                "division": row["division"],
+                "assignee": row["assignee"],
+                "deadline": row["deadline"],
+                "note": row["note"],
+                "updatedAt": row["updated_at"],
+                "notes": [],
+            }
+    for row in notes:
+        if row["item_id"] in states:
+            states[row["item_id"]]["notes"].append({"note": row["note"], "createdAt": row["created_at"]})
+    return states
 
 
 def slugify(value: str, fallback: str = "dokumen") -> str:
@@ -378,7 +455,7 @@ Return a compact, actionable screening checklist for the sales/bid team. Separat
 - `high`: a scored evaluation criterion or material financial/technical threshold that can materially affect qualification or award.
 - `standard`: a bid-stage requirement with no stated pass/fail or scoring impact. Do not call every mandatory item critical.
 - `post_award`: work due only after contract award; keep it separate from bid/no-bid gates.
-Add a short `priority_reason` grounded in the cited clause. If impact is not stated or cannot be determined, use `standard` and explain uncertainty in `priority_reason` or `review_note`. Keep post-award delivery obligations separate; do not explode explanatory sub-clauses into their own rows. Preserve materially distinct requirements and flag uncertainty instead of guessing. The company has supplied no internal evidence, so every fulfilment status must be `Not assessed`.
+Add a short `priority_reason` grounded in the cited clause. If impact is not stated or cannot be determined, use `standard` and explain uncertainty in `priority_reason` or `review_note`. Keep post-award delivery obligations separate; do not explode explanatory sub-clauses into their own rows. Use one checklist item for each condition the team can verify or assign independently: for example, business-size qualification and NIB validity are separate items, and NIB activity-code eligibility is another item when separately stated. For personnel requirements, create one item per distinct role (for example, System Analyst, Data Engineer, or Data Scientist), so each role can be assigned to a different division. Put that role's stated quantity, education, experience, and certifications in the structured `personnel` object on the same item; do not split one role's attributes into unrelated items. Keep an independently stated total-team minimum as its own item. Never infer a role count, qualification, or internal owner. Preserve materially distinct requirements and flag uncertainty instead of guessing. The company has supplied no internal evidence, so every fulfilment status must be `Not assessed`.
 
 Return valid JSON only, with this shape:
 {{
@@ -394,6 +471,7 @@ Return valid JSON only, with this shape:
       "category":"administrative|eligibility|qualification|technical|financial|schedule|contract",
       "requirement":"short, actionable requirement",
       "evidence":"what the team should assemble or confirm",
+      "personnel":null,
       "deadline":"exact deadline or empty string",
       "status":"Not assessed",
       "source":{{"document":"exact original filename","pages":[1],"section":"clause/table or empty string"}},
@@ -401,6 +479,8 @@ Return valid JSON only, with this shape:
     }}
   ]
 }}
+
+For a personnel item, set `personnel` to an object with `role`, `quantity`, `education`, `experience`, and `certifications`; copy only requirements explicitly stated in the sources and use an empty string for any field not specified. For every non-personnel item, set `personnel` to null. Keep the requirement text concise and actionable; do not duplicate all of the structured personnel details in it.
 
 Use PDF page numbers from the Markdown headings, not printed page numbers unless separately identified in `section`. Do not invent missing citations, thresholds, dates, owners, or company status. Return no prose outside the JSON object."""
 
@@ -425,9 +505,18 @@ def extract_json_object(content: str) -> dict[str, Any]:
 def normalize_checklist(data: dict[str, Any], documents: list[sqlite3.Row]) -> dict[str, Any]:
     known_names = {document["original_name"] for document in documents}
     normalized_items: list[dict[str, Any]] = []
+    seen_item_ids: set[str] = set()
     for index, raw_item in enumerate(data.get("items", []), start=1):
         if not isinstance(raw_item, dict):
             continue
+        item_id = str(raw_item.get("id") or f"REQ-{index:03d}").strip() or f"REQ-{index:03d}"
+        if item_id in seen_item_ids:
+            item_id = f"REQ-{index:03d}"
+            suffix = 2
+            while item_id in seen_item_ids:
+                item_id = f"REQ-{index:03d}-{suffix}"
+                suffix += 1
+        seen_item_ids.add(item_id)
         phase = str(raw_item.get("phase") or "bid").strip().lower()
         priority = str(raw_item.get("priority") or "unclassified").strip().lower()
         if phase == "post_award":
@@ -438,15 +527,23 @@ def normalize_checklist(data: dict[str, Any], documents: list[sqlite3.Row]) -> d
         source_name = str(source.get("document") or "")
         pages = source.get("pages") if isinstance(source.get("pages"), list) else []
         safe_pages = [int(page) for page in pages if str(page).isdigit() and int(page) > 0]
+        raw_personnel = raw_item.get("personnel") if isinstance(raw_item.get("personnel"), dict) else None
+        personnel = None
+        if raw_personnel is not None:
+            personnel = {
+                field: str(raw_personnel.get(field) or "").strip()
+                for field in ("role", "quantity", "education", "experience", "certifications")
+            }
         normalized_items.append(
             {
-                "id": str(raw_item.get("id") or f"REQ-{index:03d}"),
+                "id": item_id,
                 "phase": phase,
                 "priority": priority,
                 "priority_reason": str(raw_item.get("priority_reason") or "").strip(),
                 "category": str(raw_item.get("category") or "needs review"),
                 "requirement": str(raw_item.get("requirement") or raw_item.get("action") or "").strip(),
                 "evidence": str(raw_item.get("evidence") or "").strip(),
+                "personnel": personnel,
                 "deadline": str(raw_item.get("deadline") or "").strip(),
                 "status": "Not assessed",
                 "source": {
@@ -487,12 +584,13 @@ def checklist_markdown(workspace_name: str, checklist: dict[str, Any]) -> str:
         [
             "## Checklist",
             "",
-            "| ID | Priority | Priority reason | Phase | Category | Requirement | Evidence | Deadline | Status | Source | Review note |",
-            "|---|---|---|---|---|---|---|---|---|---|---|",
+            "| ID | Priority | Priority reason | Phase | Category | Requirement | Evidence | Role | Quantity | Education | Experience | Certifications | Deadline | Status | Source | Review note |",
+            "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|",
         ]
     )
     for item in checklist["items"]:
         source = item["source"]
+        personnel = item.get("personnel") or {}
         citation = f"{source['document']} · PDF pp. {', '.join(map(str, source['pages']))}"
         if source["section"]:
             citation += f" · {source['section']}"
@@ -501,6 +599,7 @@ def checklist_markdown(workspace_name: str, checklist: dict[str, Any]) -> str:
                 md_cell(value)
                 for value in (
                     item["id"], item["priority"], item["priority_reason"], item["phase"], item["category"], item["requirement"], item["evidence"],
+                    personnel.get("role", ""), personnel.get("quantity", ""), personnel.get("education", ""), personnel.get("experience", ""), personnel.get("certifications", ""),
                     item["deadline"], item["status"], citation, item["review_note"],
                 )
             ) + " |"
@@ -597,9 +696,104 @@ async def get_job(job_id: str) -> dict[str, Any]:
         "status": row["status"],
         "checklist": result,
         "checklistPath": Path(row["markdown_path"]).name if row["markdown_path"] else None,
+        "workflow": get_requirement_workflows(row["id"], result),
         "error": row["error_message"],
         "updatedAt": row["updated_at"],
     }
+
+
+@app.put("/api/v1/jobs/{job_id}/requirements/{item_id}/workflow")
+async def update_requirement_workflow(
+    job_id: str, item_id: str, body: RequirementWorkflowUpdate
+) -> dict[str, Any]:
+    deadline = body.deadline.strip()
+    if deadline:
+        try:
+            date.fromisoformat(deadline)
+        except ValueError as error:
+            raise HTTPException(status_code=422, detail="Deadline must be a valid ISO date") from error
+    with db_connect() as db:
+        job = db.execute("SELECT status,result_json FROM jobs WHERE id=?", (job_id,)).fetchone()
+        if job is None:
+            raise HTTPException(status_code=404, detail="Checklist job not found")
+        if job["status"] not in {"completed", "superseded"} or not job["result_json"]:
+            raise HTTPException(status_code=409, detail="Checklist is not ready for review")
+        checklist = json.loads(job["result_json"])
+        valid_items = {
+            str(item.get("id"))
+            for item in checklist.get("items", [])
+            if isinstance(item, dict) and item.get("id")
+        }
+        if item_id not in valid_items:
+            raise HTTPException(status_code=404, detail="Requirement not found in this checklist")
+        updated_at = utc_now()
+        db.execute(
+            """INSERT INTO requirement_workflows
+            (job_id,item_id,work_status,division,assignee,deadline,note,updated_at)
+            VALUES (?,?,?,?,?,?,?,?)
+            ON CONFLICT(job_id,item_id) DO UPDATE SET
+                work_status=excluded.work_status,
+                division=excluded.division,
+                assignee=excluded.assignee,
+                deadline=excluded.deadline,
+                note=excluded.note,
+                updated_at=excluded.updated_at""",
+            (
+                job_id,
+                item_id,
+                body.workStatus,
+                body.division.strip(),
+                body.assignee.strip(),
+                deadline,
+                body.note.strip(),
+                updated_at,
+            ),
+        )
+    return {
+        "workflow": {
+            "workStatus": body.workStatus,
+            "division": body.division.strip(),
+            "assignee": body.assignee.strip(),
+            "deadline": deadline,
+            "note": body.note.strip(),
+            "updatedAt": updated_at,
+        }
+    }
+
+
+@app.post("/api/v1/jobs/{job_id}/requirements/{item_id}/workflow/notes", status_code=201)
+async def add_requirement_workflow_note(
+    job_id: str, item_id: str, body: RequirementWorkflowNoteCreate
+) -> dict[str, Any]:
+    note = body.note.strip()
+    if not note:
+        raise HTTPException(status_code=422, detail="Note cannot be empty")
+    with db_connect() as db:
+        job = db.execute("SELECT status,result_json FROM jobs WHERE id=?", (job_id,)).fetchone()
+        if job is None:
+            raise HTTPException(status_code=404, detail="Checklist job not found")
+        if job["status"] not in {"completed", "superseded"} or not job["result_json"]:
+            raise HTTPException(status_code=409, detail="Checklist is not ready for review")
+        checklist = json.loads(job["result_json"])
+        valid_items = {
+            str(item.get("id"))
+            for item in checklist.get("items", [])
+            if isinstance(item, dict) and item.get("id")
+        }
+        if item_id not in valid_items:
+            raise HTTPException(status_code=404, detail="Requirement not found in this checklist")
+        updated_at = utc_now()
+        db.execute(
+            """INSERT INTO requirement_workflows (job_id,item_id,updated_at)
+            VALUES (?,?,?) ON CONFLICT(job_id,item_id) DO NOTHING""",
+            (job_id, item_id, updated_at),
+        )
+        cursor = db.execute(
+            "INSERT INTO requirement_workflow_notes (job_id,item_id,note,created_at) VALUES (?,?,?,?)",
+            (job_id, item_id, note, updated_at),
+        )
+        note_id = cursor.lastrowid
+    return {"note": {"id": note_id, "note": note, "createdAt": updated_at}}
 
 
 @app.get("/api/v1/workspaces/{workspace_id}/checklist/latest")
@@ -616,6 +810,7 @@ async def latest_checklist(workspace_id: str) -> dict[str, Any] | None:
         "jobId": row["id"],
         "checklist": json.loads(row["result_json"]),
         "checklistPath": Path(row["markdown_path"]).name if row["markdown_path"] else None,
+        "workflow": get_requirement_workflows(row["id"], json.loads(row["result_json"])),
     }
 
 
