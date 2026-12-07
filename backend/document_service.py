@@ -1,13 +1,23 @@
 import json
+import logging
 from pathlib import Path
 
-import fitz
+import pymupdf as fitz
 from fastapi import HTTPException, UploadFile
 
 from .config import DATA_DIR, MAX_UPLOAD_BYTES, MAX_UPLOAD_MB
 from .database import db_connect, slugify
-def extract_pdf_to_markdown(pdf_path: Path, markdown_path: Path) -> tuple[int, list[int]]:
+from .ocr_service import recognize_page
+
+logger = logging.getLogger(__name__)
+
+
+def extract_pdf_to_markdown(pdf_path: Path, markdown_path: Path) -> dict[str, object]:
     pages_without_text: list[int] = []
+    ocr_pages: list[int] = []
+    review_pages: list[int] = []
+    ocr_confidence: dict[str, float] = {}
+    visual_pages: list[int] = []
     markdown_path.parent.mkdir(parents=True, exist_ok=True)
     with fitz.open(pdf_path) as pdf:
         page_count = pdf.page_count
@@ -15,13 +25,47 @@ def extract_pdf_to_markdown(pdf_path: Path, markdown_path: Path) -> tuple[int, l
             output.write(f"# Extracted document: {pdf_path.name}\n")
             for page_index, page in enumerate(pdf, start=1):
                 text = page.get_text("text", sort=True).strip()
+                if page.get_images(full=True):
+                    visual_pages.append(page_index)
                 output.write(f"\n---\n\n## PDF page {page_index}\n\n")
                 if text:
                     output.write(text + "\n")
                 else:
                     pages_without_text.append(page_index)
-                    output.write("[No selectable text found on this page. OCR or visual review may be needed.]\n")
-    return page_count, pages_without_text
+                    try:
+                        recognized = recognize_page(page)
+                    except Exception as error:
+                        logger.exception("OCR failed for %s page %s", pdf_path.name, page_index)
+                        recognized = None
+                    if recognized and recognized.text:
+                        ocr_pages.append(page_index)
+                        review_pages.append(page_index)
+                        if recognized.confidence is not None:
+                            ocr_confidence[str(page_index)] = round(recognized.confidence, 4)
+                        confidence_note = (
+                            f" Average OCR confidence: {recognized.confidence:.2f}."
+                            if recognized.confidence is not None
+                            else ""
+                        )
+                        output.write(
+                            "[OCR transcription from the page image. Verify against the original before relying on it."
+                            f"{confidence_note}]\n\n"
+                            + recognized.text
+                            + "\n"
+                        )
+                    else:
+                        review_pages.append(page_index)
+                        output.write(
+                            "[No selectable text or OCR text was recovered. Review the original page image.]\n"
+                        )
+    return {
+        "pageCount": page_count,
+        "pagesWithoutText": pages_without_text,
+        "ocrPages": ocr_pages,
+        "reviewPages": review_pages,
+        "ocrConfidence": ocr_confidence,
+        "visualPages": visual_pages,
+    }
 
 
 def safe_source_path(path_value: str) -> Path:

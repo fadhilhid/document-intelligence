@@ -49,6 +49,11 @@ def init_db() -> None:
                 extraction_status TEXT NOT NULL,
                 pdf_path TEXT NOT NULL,
                 markdown_path TEXT NOT NULL,
+                ocr_pages TEXT NOT NULL DEFAULT '[]',
+                review_pages TEXT NOT NULL DEFAULT '[]',
+                ocr_confidence TEXT NOT NULL DEFAULT '{}',
+                visual_pages TEXT NOT NULL DEFAULT '[]',
+                visual_review_json TEXT NOT NULL DEFAULT '{}',
                 created_at TEXT NOT NULL
             );
             CREATE TABLE IF NOT EXISTS jobs (
@@ -85,6 +90,30 @@ def init_db() -> None:
         workflow_columns = {row["name"] for row in db.execute("PRAGMA table_info(requirement_workflows)")}
         if "deadline" not in workflow_columns:
             db.execute("ALTER TABLE requirement_workflows ADD COLUMN deadline TEXT NOT NULL DEFAULT ''")
+        document_columns = {row["name"] for row in db.execute("PRAGMA table_info(documents)")}
+        for column, declaration in (
+            ("ocr_pages", "TEXT NOT NULL DEFAULT '[]'"),
+            ("review_pages", "TEXT NOT NULL DEFAULT '[]'"),
+            ("ocr_confidence", "TEXT NOT NULL DEFAULT '{}'"),
+            ("visual_pages", "TEXT NOT NULL DEFAULT '[]'"),
+            ("visual_review_json", "TEXT NOT NULL DEFAULT '{}'"),
+        ):
+            if column not in document_columns:
+                db.execute(f"ALTER TABLE documents ADD COLUMN {column} {declaration}")
+        for document in db.execute("SELECT id,visual_review_json FROM documents"):
+            try:
+                review = json.loads(document["visual_review_json"] or "{}")
+            except json.JSONDecodeError:
+                review = {}
+            if not isinstance(review, dict):
+                review = {}
+            changed = False
+            for page_review in review.values():
+                if isinstance(page_review, dict) and page_review.get("status") in {"queued", "processing"}:
+                    page_review.update(status="failed", error="server_restarted")
+                    changed = True
+            if changed:
+                db.execute("UPDATE documents SET visual_review_json=? WHERE id=?", (json.dumps(review), document["id"]))
         db.execute(
             "UPDATE jobs SET status='failed', error_message='The server restarted before this job finished.', updated_at=? WHERE status IN ('queued','processing')",
             (utc_now(),),
@@ -171,6 +200,25 @@ def document_payload(document: sqlite3.Row) -> dict[str, Any]:
         empty_pages = json.loads(document["pages_without_text"])
     except (TypeError, json.JSONDecodeError):
         empty_pages = []
+    def load_json_list(column: str) -> list[int]:
+        try:
+            value = json.loads(document[column])
+            return [int(page) for page in value if str(page).isdigit() and int(page) > 0]
+        except (KeyError, TypeError, json.JSONDecodeError):
+            return []
+
+    try:
+        confidence = json.loads(document["ocr_confidence"])
+    except (KeyError, TypeError, json.JSONDecodeError):
+        confidence = {}
+    try:
+        visual_pages = json.loads(document["visual_pages"])
+    except (KeyError, TypeError, json.JSONDecodeError):
+        visual_pages = []
+    try:
+        visual_review = json.loads(document["visual_review_json"])
+    except (KeyError, TypeError, json.JSONDecodeError):
+        visual_review = {}
     return {
         "id": document["id"],
         "name": document["original_name"],
@@ -178,5 +226,10 @@ def document_payload(document: sqlite3.Row) -> dict[str, Any]:
         "size": document["size_bytes"],
         "pageCount": document["page_count"],
         "pagesWithoutText": empty_pages,
+        "ocrPages": load_json_list("ocr_pages"),
+        "reviewPages": load_json_list("review_pages"),
+        "ocrConfidence": confidence if isinstance(confidence, dict) else {},
+        "visualPages": visual_pages if isinstance(visual_pages, list) else [],
+        "visualReview": visual_review if isinstance(visual_review, dict) else {},
         "status": document["extraction_status"],
     }

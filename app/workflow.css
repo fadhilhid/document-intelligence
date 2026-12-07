@@ -28,6 +28,16 @@
 .file-copy { flex: 1; }
 .file-copy strong { white-space: normal; line-height: 1.35; }
 .file-copy small { line-height: 1.45; }
+.visual-page-review { margin-top: 9px; padding: 9px 10px; border: 1px solid var(--line); border-radius: 5px; background: #f8f8f2; color: var(--ink); font-size: 11px; line-height: 1.5; }
+.visual-page-review > div { display: flex; flex-wrap: wrap; align-items: center; gap: 7px 12px; }
+.visual-page-review a { color: var(--green-dark); font-weight: 600; }
+.visual-review-button { min-height: 40px; padding: 6px 10px; border: 1px solid #cbd4c9; border-radius: 4px; background: var(--paper); color: var(--green-dark); font-size: 11px; font-weight: 600; }
+.visual-review-button:hover { background: var(--green-wash); }
+.visual-review-button:disabled { cursor: wait; opacity: .65; }
+.visual-result-label { margin: 8px 0 3px; font-weight: 600; }
+.visual-page-review ul { margin: 5px 0 0; padding-left: 17px; }
+.visual-page-review li + li { margin-top: 5px; }
+.file-copy > .visual-page-review { white-space: normal; }
 .checklist-summary {
   display: flex;
   align-items: flex-start;

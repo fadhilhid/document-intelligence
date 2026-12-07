@@ -10,7 +10,7 @@ This repository contains the DocIntel browser app, a FastAPI backend, and produc
 
 Follow [the Hermes integration guide](docs/hermes/INTEGRATION.md) to configure Hermes and the backend. The app and Hermes can run as systemd user services with linger enabled. Bind DocIntel to `0.0.0.0:8000`, restrict port `8000` to the sales VPN/firewall, then open `http://<server-ip>:8000` from a sales device. Hermes stays bound to loopback; DocIntel has no sign-in or workspace-level access controls.
 
-The initial checklist is a review draft, not a final compliance determination. Scanned-page OCR, full technical compliance review, and team accounts are not implemented.
+The initial checklist is a review draft, not a final compliance determination. Blank-text PDF pages are OCRed locally with PaddleOCR and marked for human verification. Pages containing embedded images can be opened in the source PDF and analyzed on request with the local PaddleOCR-VL model; CPU analysis may take several minutes per page. These visual results are candidate evidence and must be checked against the original. Full technical compliance review and team accounts are not implemented.
 
 ## Product and engineering documents
 
