@@ -7,8 +7,8 @@
     <meta name="description" content="A source-linked tender review workspace for sales teams." />
     <title>DocIntel · Tender desk</title>
     <link rel="stylesheet" href="./styles.css?v=20261203-documents-button-size" />
-    <link rel="stylesheet" href="./workflow.css?v=20261207-coordination-link-arrow" />
-    <script src="./app.js?v=20261207-coordination-link-arrow" defer></script>
+    <link rel="stylesheet" href="./workflow.css?v=20261209-review-feedback-reset" />
+    <script src="./app.js?v=20261209-review-feedback-reset" defer></script>
   </head>
   <body>
     <div class="app-shell">
@@ -49,11 +49,13 @@
 
           <div class="overview-row">
             <div class="section-title"><div><h2 id="list-title" data-i18n="yourWorkspaces">Your workspaces</h2><p id="list-subtitle" data-i18n="workspaceSubhead">Tender documents, gathered in one place.</p></div><span class="count-chip" id="workspace-count">0</span></div>
-            <button class="quiet-button" type="button" id="sort-button" aria-label="Sort workspaces" data-i18n-aria="sortWorkspaces"><span data-i18n="recentlyUpdated">Recently updated</span> <span aria-hidden="true">⌄</span></button>
+            <span class="workspace-order" data-i18n="newestFirst">Newest first</span>
           </div>
 
-          <div id="workspace-list" class="workspace-list"></div>
-          <div id="empty-state" class="empty-state">
+          <div id="workspace-loading" class="data-state" role="status" data-i18n="loadingWorkspaces">Loading workspaces…</div>
+          <div id="workspace-error" class="data-state data-state-error hidden" role="alert"><span id="workspace-error-message" data-i18n="workspaceLoadFailed">Workspaces could not be loaded.</span><button class="text-button" id="workspace-retry" type="button" data-i18n="retry">Retry</button></div>
+          <div id="workspace-list" class="workspace-list hidden"></div>
+          <div id="empty-state" class="empty-state hidden">
             <div class="empty-illustration" aria-hidden="true"><div class="paper paper-back"></div><div class="paper paper-front"><span></span><span></span><span></span></div><div class="small-plus">+</div></div>
             <h2 data-i18n="noWorkspaces">No workspaces yet</h2>
             <p data-i18n="startWorkspace">Start with the tender opportunity your team is reviewing. Keep its RFP and annexes together in one place.</p>
@@ -66,7 +68,9 @@
 
         <section class="page-content hidden" id="view-checklist" aria-labelledby="checklist-title">
           <div class="page-heading compact-heading"><div><p class="eyebrow" data-i18n="reviewQueue">REVIEW QUEUE</p><h1 id="checklist-title" data-i18n="requirements">Requirements</h1><p class="lede" data-i18n="requirementsIntro">Candidate items need a source citation and human review before they become commitments.</p></div></div>
-          <div class="empty-state secondary-empty" id="checklist-empty"><div class="empty-illustration checklist-mark" aria-hidden="true">☷</div><h2 data-i18n="noChecklist">No checklist yet</h2><p data-i18n="noChecklistHelp">Select a tender workspace below to view its checklist or create one.</p><button class="text-button" type="button" data-go="workspace" data-i18n="goTenderWorkspace">Go to tender workspace</button><div class="requirements-workspaces" id="requirements-workspaces"></div></div>
+          <div id="checklist-loading" class="data-state hidden" role="status"><span id="checklist-loading-message" data-i18n="loadingChecklist">Loading checklist…</span><button class="text-button hidden" id="checklist-active-status" type="button" data-i18n="viewJobStatus">View job status</button></div>
+          <div id="checklist-load-error" class="data-state data-state-error hidden" role="alert"><span id="checklist-load-error-message"></span><button class="text-button" id="checklist-retry" type="button" data-i18n="retry">Retry</button></div>
+          <div class="empty-state secondary-empty hidden" id="checklist-empty"><div class="empty-illustration checklist-mark" aria-hidden="true">☷</div><h2 data-i18n="noChecklist">No checklist yet</h2><p data-i18n="noChecklistHelp">Select a tender workspace below to view its checklist or create one.</p><button class="text-button" type="button" data-go="workspace" data-i18n="goTenderWorkspace">Go to tender workspace</button><div class="requirements-workspaces" id="requirements-workspaces"></div></div>
           <div class="checklist-content hidden" id="checklist-content">
             <div class="checklist-summary"><div><p class="eyebrow" data-i18n="draftReview">DRAFT FOR HUMAN REVIEW</p><p id="checklist-summary"></p><small id="checklist-path"></small></div><span class="count-chip" id="checklist-count"></span></div>
             <div id="checklist-priority-overview"></div>
@@ -80,7 +84,9 @@
 
         <section class="page-content hidden" id="view-documents" aria-labelledby="documents-title">
           <div class="page-heading compact-heading"><div><p class="eyebrow" data-i18n="sourceMaterial">SOURCE MATERIAL</p><h1 id="documents-title" data-i18n="documents">Documents</h1><p class="lede" data-i18n="documentsIntro">Keep each RFP and annex in the tender package it belongs to.</p></div></div>
-          <div class="empty-state secondary-empty" id="documents-empty"><div class="empty-illustration checklist-mark" aria-hidden="true">▧</div><h2 data-i18n="noDocuments">No documents yet</h2><p data-i18n="noDocumentsHelp">Upload tender PDFs to a workspace to see their extraction status here.</p><button class="text-button" type="button" data-go="workspace" data-i18n="goTenderWorkspace">Go to tender workspace</button></div>
+          <div id="documents-loading" class="data-state hidden" role="status" data-i18n="loadingWorkspaces">Loading workspaces…</div>
+          <div id="documents-load-error" class="data-state data-state-error hidden" role="alert"><span data-i18n="workspaceLoadFailed">Workspaces could not be loaded.</span><button class="text-button" id="documents-retry" type="button" data-i18n="retry">Retry</button></div>
+          <div class="empty-state secondary-empty hidden" id="documents-empty"><div class="empty-illustration checklist-mark" aria-hidden="true">▧</div><h2 data-i18n="noDocuments">No documents yet</h2><p data-i18n="noDocumentsHelp">Upload tender PDFs to a workspace to see their extraction status here.</p><button class="text-button" type="button" data-go="workspace" data-i18n="goTenderWorkspace">Go to tender workspace</button></div>
           <div class="documents-content hidden" id="documents-content"><div class="documents-overview" id="documents-overview"></div><div class="workspace-documents-list" id="documents-list"></div></div>
         </section>
       </main>
@@ -115,6 +121,12 @@
       <div class="modal-actions"><button class="secondary-button" id="detail-done" type="button" data-i18n="done">Done</button><button class="primary-button" id="generate-button" type="button" data-i18n="buildChecklist">Build requirement checklist</button><button class="primary-button hidden" id="view-checklist-button" type="button" data-i18n="viewChecklist">View requirement checklist</button></div>
     </dialog>
 
+    <dialog id="delete-document-dialog" class="modal confirm-dialog" aria-labelledby="delete-document-title">
+      <div class="modal-head"><div><p class="eyebrow" data-i18n="sourceMaterial">SOURCE MATERIAL</p><h2 id="delete-document-title" data-i18n="deleteDocumentTitle">Delete this document?</h2></div><button class="icon-button" id="delete-document-close" type="button" aria-label="Close dialog" data-i18n-aria="closeDialog">×</button></div>
+      <p class="modal-copy"><strong id="delete-document-name"></strong><br /><span data-i18n="deleteDocumentWarning">This removes the PDF and its extracted text from this workspace.</span></p>
+      <div class="modal-actions"><button class="secondary-button" id="delete-document-cancel" type="button" data-i18n="cancel">Cancel</button><button class="danger-button" id="delete-document-confirm" type="button" data-i18n="deleteDocumentAction">Delete document</button></div>
+    </dialog>
+
     <dialog id="about-dialog" class="modal about-modal" aria-labelledby="about-title">
       <div class="modal-head"><div><p class="eyebrow" data-i18n="buildStatus">BUILD STATUS</p><h2 id="about-title" data-i18n="prototypeFeatures">What works in this prototype</h2></div><button class="icon-button" id="about-close" type="button" aria-label="Close dialog" data-i18n-aria="closeDialog">×</button></div>
       <ul><li data-i18n="featureWorkspace">Create persistent tender workspaces on this server.</li><li data-i18n="featureUpload">Upload PDFs and keep the original files unchanged.</li><li data-i18n="featureExtract">Extract page-marked Markdown on the server for Hermes to read.</li><li data-i18n="featureChecklist">Generate a sales screening checklist and review its source citations.</li></ul>
@@ -145,7 +157,8 @@
     <dialog id="source-dialog" class="modal source-dialog" aria-labelledby="source-dialog-title">
       <div class="modal-head"><div><p class="eyebrow" data-i18n="sourceMaterial">SOURCE MATERIAL</p><h2 id="source-dialog-title" data-i18n="sourcePageTitle">Source page</h2></div><button class="icon-button" id="source-close" type="button" aria-label="Close dialog" data-i18n-aria="closeDialog">×</button></div>
       <div class="source-dialog-meta"><strong id="source-document-name"></strong><span id="source-section-label"></span><div id="source-page-picker" class="source-page-picker"></div><a id="source-open-new-tab" target="_blank" rel="noopener" data-i18n="openPdfNewTab">Open PDF in a new tab</a></div>
-      <div class="source-dialog-body"><iframe id="source-pdf-frame" title="Source PDF page"></iframe><aside><h3 data-i18n="sourceEvidence">Checklist evidence to verify</h3><p id="source-requirement"></p><h4 data-i18n="evidenceLabel">Evidence note</h4><p id="source-evidence"></p></aside></div>
+      <p class="browser-pdf-notice" data-i18n="pdfBrowserNotice">PDF controls come from your browser. Avoid browser AI tools with tender documents unless your organization has approved that provider.</p>
+      <div class="source-dialog-body"><iframe id="source-pdf-frame" title="Source PDF page" data-i18n-title="sourcePdfFrameTitle"></iframe><aside><h3 data-i18n="sourceEvidence">Checklist evidence to verify</h3><p id="source-requirement"></p><h4 data-i18n="evidenceLabel">Evidence note</h4><p id="source-evidence"></p></aside></div>
     </dialog>
 
     <dialog id="review-dialog" class="modal review-dialog" aria-labelledby="review-dialog-title">

@@ -37,14 +37,36 @@
       categoryPersonnel: 'Tenaga ahli', categoryAdministrative: 'Administratif', categoryEligibility: 'Kelayakan', categoryQualification: 'Kualifikasi', categoryTechnical: 'Teknis', categoryFinancial: 'Keuangan', categorySchedule: 'Jadwal', categoryContract: 'Kontrak', categoryNeedsReview: 'Perlu ditinjau', noProjectDocuments: 'Belum ada PDF yang diunggah ke project ini.',
     },
   }
+  Object.assign(translations.en, {
+    noDocsSession: 'Create a workspace to keep the tender package saved on this server.',
+    newestFirst: 'Newest workspaces first', loadingWorkspaces: 'Loading workspaces…', loadingChecklist: 'Loading this workspace’s checklist…',
+    workspaceLoadFailed: 'Workspaces could not be loaded. Check the connection and retry.', retry: 'Retry',
+    deleteDocumentTitle: 'Delete this document?', deleteDocumentWarning: 'The PDF and its extracted text will be removed from this workspace.', deleteDocumentAction: 'Delete document',
+    pdfBrowserNotice: 'PDF controls come from your browser. Avoid browser AI tools with tender documents unless your organization has approved that provider.',
+    checkingChecklist: 'Checking checklist…', checkChecklistStatus: 'Check checklist status', checklistStatusFailed: 'Could not check the checklist status. Retry before starting another checklist.',
+    checklistLoadFailed: 'Could not load this checklist.', checklistFailed: 'Checklist could not be generated', checklistSlow: 'This checklist is still processing. You can close this window and check its status later; do not start another job.', viewJobStatus: 'View job status',
+    sourcePdfFrameTitle: 'Tender source PDF page', checklistReadyCount: 'Checklist ready to review · {count} items',
+  })
+  Object.assign(translations.id, {
+    noDocsSession: 'Buat ruang kerja untuk menyimpan paket tender di server ini.',
+    newestFirst: 'Ruang kerja terbaru dahulu', loadingWorkspaces: 'Memuat ruang kerja…', loadingChecklist: 'Memuat checklist ruang kerja ini…',
+    workspaceLoadFailed: 'Ruang kerja gagal dimuat. Periksa koneksi lalu coba lagi.', retry: 'Coba lagi',
+    deleteDocumentTitle: 'Hapus dokumen ini?', deleteDocumentWarning: 'PDF dan teks hasil ekstraksinya akan dihapus dari ruang kerja ini.', deleteDocumentAction: 'Hapus dokumen',
+    pdfBrowserNotice: 'Kontrol PDF disediakan oleh browser. Jangan gunakan fitur AI browser untuk dokumen tender kecuali penyedianya telah disetujui perusahaan.',
+    checkingChecklist: 'Memeriksa checklist…', checkChecklistStatus: 'Cek status checklist', checklistStatusFailed: 'Status checklist gagal diperiksa. Coba lagi sebelum memulai checklist lain.',
+    checklistLoadFailed: 'Checklist gagal dimuat.', checklistFailed: 'Checklist gagal dibuat', checklistSlow: 'Checklist masih diproses. Anda dapat menutup jendela ini dan memeriksa statusnya nanti; jangan mulai tugas lain.', viewJobStatus: 'Lihat status tugas',
+    sourcePdfFrameTitle: 'Halaman PDF sumber tender', checklistReadyCount: 'Checklist siap ditinjau · {count} butir',
+  })
+
   let language = localStorage.getItem('docintel.language') === 'id' ? 'id' : 'en'
   const workspaces = []
+  let workspacesLoadState = 'loading'
   let activeWorkspaceId = null
   let activeView = 'workspace'
   let currentChecklist = null
   let currentChecklistPath = ''
   let toastTimer
-  let activeJobId = null
+  const pollingChecklistJobIds = new Set()
   let currentChecklistJobId = null
   let currentChecklistWorkspaceId = null
   let currentChecklistWorkflow = {}
@@ -54,10 +76,12 @@
   const byId = (id) => document.getElementById(id)
   const workspaceDialog = byId('workspace-dialog')
   const detailDialog = byId('detail-dialog')
+  const deleteDocumentDialog = byId('delete-document-dialog')
   const aboutDialog = byId('about-dialog')
   const coordinationDialog = byId('coordination-dialog')
   const pdfInput = byId('pdf-input')
   const workspaceForm = byId('workspace-form')
+  let pendingDeleteDocumentId = null
 
   function t(key) { return translations[language][key] || translations.en[key] || key }
 
@@ -68,6 +92,7 @@
     document.querySelectorAll('[data-i18n]').forEach((node) => { node.textContent = t(node.dataset.i18n) })
     document.querySelectorAll('[data-i18n-aria]').forEach((node) => { node.setAttribute('aria-label', t(node.dataset.i18nAria)) })
     document.querySelectorAll('[data-i18n-placeholder]').forEach((node) => { node.placeholder = t(node.dataset.i18nPlaceholder) })
+    document.querySelectorAll('[data-i18n-title]').forEach((node) => { node.title = t(node.dataset.i18nTitle) })
     byId('sidebar').setAttribute('aria-label', language === 'id' ? 'Navigasi utama' : 'Primary navigation')
     byId('brand-home').setAttribute('aria-label', language === 'id' ? 'Beranda DocIntel' : 'DocIntel home')
     byId('crumb-current').textContent = activeView === 'workspace' ? t('overview') : t(activeView === 'checklist' ? 'requirements' : 'documents')
@@ -80,7 +105,10 @@
       renderFiles()
       if (detailDialog.open) syncWorkspaceChecklistActions(workspace)
     }
-    if (currentChecklist) renderChecklist(currentChecklist, currentChecklistPath, false)
+    if (currentChecklist && byId('checklist-loading').classList.contains('hidden')) renderChecklist(currentChecklist, currentChecklistPath, false)
+    if (activeView === 'checklist' && activeWorkspace()?.activeChecklistJob) {
+      byId('checklist-loading-message').textContent = t(pollingChecklistJobIds.has(activeWorkspace().activeChecklistJob.jobId) ? 'hermesPreparing' : 'checklistSlow')
+    }
   }
 
   function syncSidebarBehavior() {
@@ -102,12 +130,21 @@
   }
 
   async function loadWorkspaces() {
+    workspacesLoadState = 'loading'
+    renderWorkspaces()
+    renderDocuments()
     try {
       const saved = await api('/api/v1/workspaces')
       workspaces.splice(0, workspaces.length, ...saved)
+      workspacesLoadState = 'loaded'
       renderWorkspaces()
       renderDocuments()
+      if (activeView === 'checklist' && !activeWorkspaceId) showChecklistWorkspaceState()
     } catch (error) {
+      workspacesLoadState = 'error'
+      renderWorkspaces()
+      renderDocuments()
+      if (activeView === 'checklist' && !activeWorkspaceId) showChecklistWorkspaceState()
       showToast(`${t('backendUnavailable')}: ${error.message}`)
     }
   }
@@ -140,8 +177,12 @@
   function renderWorkspaces() {
     const list = byId('workspace-list')
     const empty = byId('empty-state')
+    const loaded = workspacesLoadState === 'loaded'
+    byId('workspace-loading').classList.toggle('hidden', workspacesLoadState !== 'loading')
+    byId('workspace-error').classList.toggle('hidden', workspacesLoadState !== 'error')
+    list.classList.toggle('hidden', !loaded || workspaces.length === 0)
     byId('workspace-count').textContent = String(workspaces.length)
-    empty.classList.toggle('hidden', workspaces.length > 0)
+    empty.classList.toggle('hidden', !loaded || workspaces.length > 0)
     list.innerHTML = workspaces.map((workspace) => `
       <article class="workspace-card" tabindex="0" role="button" data-open="${workspace.id}" aria-label="${safeText(language === 'id' ? 'Buka' : 'Open')} ${safeText(workspace.name)}">
         <span class="folder-icon" aria-hidden="true">▤</span>
@@ -165,17 +206,45 @@
   }
 
   function syncWorkspaceChecklistActions(workspace) {
+    if (!workspace || workspace.id !== activeWorkspaceId) return
     const buildButton = byId('generate-button')
     const viewButton = byId('view-checklist-button')
     const hasChecklist = Boolean(workspace?.latestChecklist)
-    buildButton.textContent = hasChecklist ? t('buildNewChecklist') : t('buildChecklist')
-    buildButton.disabled = false
+    const activeJob = workspace?.activeChecklistJob
+    const statusLoading = workspace?.checklistStatus === 'loading'
+    const statusFailed = workspace?.checklistStatus === 'error'
+    const jobPolling = activeJob && pollingChecklistJobIds.has(activeJob.jobId)
+    buildButton.textContent = statusLoading ? t('checkingChecklist') : statusFailed ? t('checkChecklistStatus') : activeJob ? jobPolling ? t('hermesReviewing') : t('checkChecklistStatus') : hasChecklist ? t('buildNewChecklist') : t('buildChecklist')
+    buildButton.disabled = statusLoading || Boolean(jobPolling)
     viewButton.textContent = t('viewChecklist')
-    buildButton.classList.toggle('primary-button', !hasChecklist)
-    buildButton.classList.toggle('secondary-button', hasChecklist)
+    buildButton.classList.toggle('primary-button', !hasChecklist && !activeJob)
+    buildButton.classList.toggle('secondary-button', hasChecklist || Boolean(activeJob))
     buildButton.classList.remove('hidden')
     viewButton.classList.toggle('hidden', !hasChecklist)
-    viewButton.disabled = false
+    viewButton.disabled = statusLoading
+  }
+
+  async function refreshWorkspaceChecklistState(workspace) {
+    workspace.checklistStatus = 'loading'
+    syncWorkspaceChecklistActions(workspace)
+    try {
+      const [latest, active] = await Promise.all([
+        api(`/api/v1/workspaces/${workspace.id}/checklist/latest`),
+        api(`/api/v1/workspaces/${workspace.id}/checklist/active`),
+      ])
+      workspace.latestChecklist = latest
+      workspace.activeChecklistJob = active
+      workspace.checklistStatus = 'ready'
+      syncWorkspaceChecklistActions(workspace)
+      if (active) void monitorChecklistJob(workspace, active.jobId)
+      return true
+    } catch (error) {
+      workspace.checklistStatus = 'error'
+      if (activeWorkspaceId === workspace.id) byId('processing-message').textContent = t('checklistStatusFailed')
+      syncWorkspaceChecklistActions(workspace)
+      if (activeWorkspaceId === workspace.id) showToast(`${t('checklistStatusFailed')} ${error.message}`)
+      return false
+    }
   }
 
   async function openWorkspace(id) {
@@ -186,25 +255,12 @@
     renderWorkspaceMeta(workspace)
     byId('upload-state').textContent = ''
     byId('upload-state').classList.remove('visible')
-    if (!activeJobId) byId('processing-message').innerHTML = language === 'id'
+    byId('processing-message').innerHTML = language === 'id'
       ? '<strong>Berkas tetap di server ini.</strong> Teks PDF dan OCR halaman pindai diekstrak lokal. Halaman bergambar dapat ditinjau dengan model visual lokal; hasilnya perlu dicocokkan dengan PDF sumber. Tombol “Buat checklist persyaratan” mengirim Markdown hasil ekstraksi ke Hermes yang dikonfigurasi.'
       : '<strong>Files stay on this server.</strong> PDF text and OCR for scanned pages are extracted locally. Pages with images can be reviewed with the local visual model; verify findings against the source PDF. “Build requirement checklist” sends the extracted Markdown to the configured Hermes API.'
     renderFiles()
     detailDialog.showModal()
-    const action = byId('generate-button')
-    const viewButton = byId('view-checklist-button')
-    action.disabled = true
-    viewButton.disabled = true
-    action.textContent = t('starting')
-    try {
-      const latest = await api(`/api/v1/workspaces/${workspace.id}/checklist/latest`)
-      workspace.latestChecklist = latest
-    } catch (error) {
-      workspace.latestChecklist = null
-      showToast(`Could not check for an existing checklist: ${error.message}`)
-    } finally {
-      syncWorkspaceChecklistActions(workspace)
-    }
+    await refreshWorkspaceChecklistState(workspace)
   }
 
   function openWorkspaceDialog() {
@@ -239,19 +295,12 @@
       const ocr = file.ocrPages?.length ? `<small>${language === 'id' ? 'OCR lokal' : 'Local OCR'} · PDF ${t('pages')} ${file.ocrPages.join(', ')}</small>` : ''
       return `<div class="file-row"><span class="pdf-mark" aria-hidden="true">PDF</span><div class="file-copy"><strong title="${safeText(file.name)}">${safeText(file.name)}</strong><small>${formatSize(file.size)} · ${safeText(file.storedName)} · ${safeText(extraction)}</small>${ocr}${visual}</div><button class="remove-file" type="button" data-remove="${file.id}" aria-label="${safeText(language === 'id' ? 'Hapus' : 'Remove')} ${safeText(file.name)}">×</button></div>`
     }).join('')
-    byId('file-list').querySelectorAll('[data-remove]').forEach((button) => button.addEventListener('click', async () => {
-      button.disabled = true
-      try {
-        await api(`/api/v1/workspaces/${workspace.id}/documents/${button.dataset.remove}`, { method: 'DELETE' })
-        workspace.files = workspace.files.filter((file) => file.id !== button.dataset.remove)
-        workspace.latestChecklist = null
-        syncWorkspaceChecklistActions(workspace)
-        renderFiles()
-        renderWorkspaces()
-      } catch (error) {
-        showToast(`${t('couldNotRemove')}: ${error.message}`)
-        button.disabled = false
-      }
+    byId('file-list').querySelectorAll('[data-remove]').forEach((button) => button.addEventListener('click', () => {
+      pendingDeleteDocumentId = button.dataset.remove
+      const selectedFile = workspace.files.find((file) => file.id === pendingDeleteDocumentId)
+      byId('delete-document-name').textContent = selectedFile?.name || ''
+      byId('delete-document-confirm').disabled = false
+      deleteDocumentDialog.showModal()
     }))
     byId('file-list').querySelectorAll('[data-visual-review]').forEach((button) => button.addEventListener('click', async () => {
       const documentId = button.dataset.visualReview
@@ -283,6 +332,13 @@
   function renderDocuments() {
     const empty = byId('documents-empty')
     const content = byId('documents-content')
+    byId('documents-loading').classList.toggle('hidden', workspacesLoadState !== 'loading')
+    byId('documents-load-error').classList.toggle('hidden', workspacesLoadState !== 'error')
+    if (workspacesLoadState !== 'loaded') {
+      empty.classList.add('hidden')
+      content.classList.add('hidden')
+      return
+    }
     const entries = workspaces
     const totalFiles = entries.reduce((sum, workspace) => sum + workspace.files.length, 0)
     empty.classList.toggle('hidden', entries.length > 0)
@@ -327,6 +383,7 @@
         body: JSON.stringify({ name, buyer: String(data.get('buyer') || '').trim(), closingDate: String(data.get('closingDate') || '') }),
       })
       workspaces.unshift(workspace)
+      workspacesLoadState = 'loaded'
       activeWorkspaceId = workspace.id
       form.reset()
       workspaceDialog.close()
@@ -443,6 +500,9 @@
   function renderChecklist(checklist, savedPath = '', remember = true, jobId = null, workflow = {}, review = null, workspaceId = null) {
     const empty = byId('checklist-empty')
     const content = byId('checklist-content')
+    byId('checklist-loading').classList.add('hidden')
+    byId('checklist-active-status').classList.add('hidden')
+    byId('checklist-load-error').classList.add('hidden')
     if (!checklist) {
       if (remember) {
         currentChecklist = null
@@ -637,7 +697,7 @@
     const payload = {
       reviewType: byId('review-type').value,
       comment: payloadReviewComment(),
-      suggestedRequirement: byId('review-suggested').value.trim(),
+      suggestedRequirement: byId('review-type').value === 'correction_needed' ? byId('review-suggested').value.trim() : '',
       duplicateOfItemId: byId('review-duplicate-target').value,
     }
     try {
@@ -854,58 +914,159 @@
   }
 
   async function loadLatestChecklist(workspaceId) {
+    const loading = byId('checklist-loading')
+    const errorState = byId('checklist-load-error')
+    byId('checklist-loading-message').textContent = t('loadingChecklist')
+    byId('checklist-active-status').classList.add('hidden')
+    loading.classList.remove('hidden')
+    errorState.classList.add('hidden')
+    byId('checklist-empty').classList.add('hidden')
+    byId('checklist-content').classList.add('hidden')
+    const workspace = workspaces.find((item) => item.id === workspaceId)
     try {
-      const latest = await api(`/api/v1/workspaces/${workspaceId}/checklist/latest`)
+      const [latest, active] = await Promise.all([
+        api(`/api/v1/workspaces/${workspaceId}/checklist/latest`),
+        api(`/api/v1/workspaces/${workspaceId}/checklist/active`),
+      ])
+      if (workspace) {
+        workspace.latestChecklist = latest
+        workspace.activeChecklistJob = active
+        workspace.checklistStatus = 'ready'
+      }
+      if (active && workspace) {
+        byId('checklist-loading-message').textContent = t('hermesPreparing')
+        byId('checklist-active-status').classList.remove('hidden')
+        void monitorChecklistJob(workspace, active.jobId)
+        return
+      }
       renderChecklist(latest?.checklist, latest?.checklistPath, true, latest?.jobId, latest?.workflow, latest?.review, latest?.workspaceId || workspaceId)
     } catch (error) {
+      loading.classList.add('hidden')
+      byId('checklist-load-error-message').textContent = `${t('checklistLoadFailed')} ${error.message}`
+      errorState.classList.remove('hidden')
+    }
+  }
+
+  function showChecklistWorkspaceState() {
+    const loading = byId('checklist-loading')
+    const errorState = byId('checklist-load-error')
+    if (workspacesLoadState === 'loading') {
+      byId('checklist-loading-message').textContent = t('loadingWorkspaces')
+      byId('checklist-active-status').classList.add('hidden')
+      loading.classList.remove('hidden')
+      errorState.classList.add('hidden')
+      byId('checklist-empty').classList.add('hidden')
+      byId('checklist-content').classList.add('hidden')
+    } else if (workspacesLoadState === 'error') {
+      loading.classList.add('hidden')
+      byId('checklist-active-status').classList.add('hidden')
+      byId('checklist-load-error-message').textContent = t('workspaceLoadFailed')
+      errorState.classList.remove('hidden')
+      byId('checklist-empty').classList.add('hidden')
+      byId('checklist-content').classList.add('hidden')
+    } else {
       renderChecklist(null)
-      showToast(`Could not load checklist: ${error.message}`)
+    }
+  }
+
+  async function monitorChecklistJob(workspace, jobId) {
+    if (pollingChecklistJobIds.has(jobId)) return
+    pollingChecklistJobIds.add(jobId)
+    workspace.activeChecklistJob = { jobId, status: 'processing' }
+    workspace.checklistStatus = 'ready'
+    const note = () => activeWorkspaceId === workspace.id ? byId('processing-message') : null
+    if (note()) note().textContent = t('hermesPreparing')
+    syncWorkspaceChecklistActions(workspace)
+    const timeoutAt = Date.now() + 15 * 60 * 1000
+    try {
+      while (Date.now() < timeoutAt && workspace.activeChecklistJob?.jobId === jobId) {
+        await new Promise((resolve) => setTimeout(resolve, 2500))
+        const job = await api(`/api/v1/jobs/${jobId}`)
+        if (job.status === 'completed') {
+          workspace.latestChecklist = { checklist: job.checklist, checklistPath: job.checklistPath, jobId: job.id, workflow: job.workflow, review: job.review, workspaceId: workspace.id }
+          workspace.activeChecklistJob = null
+          workspace.checklistStatus = 'ready'
+          if (note()) note().textContent = t('checklistReady')
+          syncWorkspaceChecklistActions(workspace)
+          if (activeWorkspaceId === workspace.id && activeView === 'checklist') {
+            renderChecklist(job.checklist, job.checklistPath, true, job.id, job.workflow, job.review, workspace.id)
+          } else if (detailDialog.open && activeWorkspaceId === workspace.id) {
+            renderChecklist(job.checklist, job.checklistPath, true, job.id, job.workflow, job.review, workspace.id)
+            detailDialog.close()
+            navigate('checklist')
+          }
+          showToast(t('checklistReadyCount').replace('{count}', job.checklist?.items?.length || 0))
+          return
+        }
+        if (job.status === 'failed' || job.status === 'superseded') {
+          workspace.activeChecklistJob = null
+          workspace.checklistStatus = 'ready'
+          if (note()) note().textContent = `${t('checklistFailed')}: ${job.error || job.status}`
+          syncWorkspaceChecklistActions(workspace)
+          if (activeView === 'checklist' && activeWorkspaceId === workspace.id) {
+            if (workspace.latestChecklist?.checklist) {
+              const latest = workspace.latestChecklist
+              renderChecklist(latest.checklist, latest.checklistPath, true, latest.jobId, latest.workflow, latest.review, workspace.id)
+            } else {
+              byId('checklist-loading').classList.add('hidden')
+              byId('checklist-active-status').classList.add('hidden')
+              byId('checklist-load-error-message').textContent = `${t('checklistFailed')}: ${job.error || job.status}`
+              byId('checklist-load-error').classList.remove('hidden')
+            }
+          }
+          if (activeWorkspaceId === workspace.id) showToast(`${t('checklistFailed')}: ${job.error || job.status}`)
+          return
+        }
+      }
+      if (note()) note().textContent = t('checklistSlow')
+      if (activeView === 'checklist' && activeWorkspaceId === workspace.id) {
+        byId('checklist-loading-message').textContent = t('checklistSlow')
+        byId('checklist-active-status').classList.remove('hidden')
+      }
+    } catch (error) {
+      if (note()) note().textContent = t('checklistStatusFailed')
+      if (activeView === 'checklist' && activeWorkspaceId === workspace.id) {
+        byId('checklist-loading-message').textContent = t('checklistStatusFailed')
+        byId('checklist-active-status').classList.remove('hidden')
+      }
+      if (activeWorkspaceId === workspace.id) showToast(`${t('checklistStatusFailed')} ${error.message}`)
+    } finally {
+      pollingChecklistJobIds.delete(jobId)
+      syncWorkspaceChecklistActions(workspace)
     }
   }
 
   async function generateChecklist() {
     const workspace = activeWorkspace()
-    if (!workspace || !workspace.files.length) {
+    if (!workspace) return
+    if (workspace.checklistStatus === 'loading') return
+    if (workspace.checklistStatus === 'error') {
+      await refreshWorkspaceChecklistState(workspace)
+      return
+    }
+    if (workspace.activeChecklistJob) {
+      await monitorChecklistJob(workspace, workspace.activeChecklistJob.jobId)
+      return
+    }
+    if (!workspace.files.length) {
       showToast(t('atLeastOnePdf'))
       return
     }
     const button = byId('generate-button')
-    const viewButton = byId('view-checklist-button')
     const note = byId('processing-message')
     button.disabled = true
-    viewButton.disabled = true
     button.textContent = t('starting')
     note.textContent = t('buildQueued')
-    let jobId
     try {
       const started = await api(`/api/v1/workspaces/${workspace.id}/checklist`, { method: 'POST' })
-      jobId = started.jobId
-      activeJobId = jobId
-      button.textContent = t('hermesReviewing')
+      workspace.activeChecklistJob = { jobId: started.jobId, status: started.status }
+      workspace.checklistStatus = 'ready'
       note.textContent = t('hermesPreparing')
-      const timeoutAt = Date.now() + 15 * 60 * 1000
-      while (Date.now() < timeoutAt && activeJobId === jobId) {
-        await new Promise((resolve) => setTimeout(resolve, 2500))
-        const job = await api(`/api/v1/jobs/${jobId}`)
-        if (job.status === 'completed') {
-          workspace.latestChecklist = { checklist: job.checklist, checklistPath: job.checklistPath, jobId: job.id, workflow: job.workflow, review: job.review, workspaceId: workspace.id }
-          syncWorkspaceChecklistActions(workspace)
-          renderChecklist(job.checklist, job.checklistPath, true, job.id, job.workflow, job.review, workspace.id)
-          note.textContent = t('checklistReady')
-          detailDialog.close()
-          navigate('checklist')
-          showToast(`Checklist ready: ${job.checklist?.items?.length || 0} items.`)
-          return
-        }
-        if (job.status === 'failed') throw new Error(job.error || 'Checklist generation failed')
-        if (job.status === 'superseded') throw new Error(job.error || 'Workspace documents changed. Start a new checklist.')
-      }
-      if (Date.now() >= timeoutAt) throw new Error('This job is taking longer than expected. Check again in a moment.')
+      syncWorkspaceChecklistActions(workspace)
+      await monitorChecklistJob(workspace, started.jobId)
     } catch (error) {
-      note.textContent = `Checklist was not created: ${error.message}`
-      showToast(`Checklist failed: ${error.message}`)
-    } finally {
-      if (!jobId || activeJobId === jobId) activeJobId = null
+      note.textContent = `${t('checklistFailed')}: ${error.message}`
+      showToast(`${t('checklistFailed')}: ${error.message}`)
       syncWorkspaceChecklistActions(workspace)
     }
   }
@@ -918,7 +1079,7 @@
     byId('crumb-current').textContent = names[view] || 'Overview'
     if (view === 'checklist') {
       if (activeWorkspaceId) loadLatestChecklist(activeWorkspaceId)
-      else renderChecklist(null)
+      else showChecklistWorkspaceState()
     }
     if (view === 'documents') renderDocuments()
   }
@@ -952,6 +1113,32 @@
   byId('workspace-cancel').addEventListener('click', () => workspaceDialog.close('cancel'))
   workspaceForm.addEventListener('submit', createWorkspace)
   workspaceDialog.addEventListener('close', () => workspaceForm.reset())
+  byId('workspace-retry').addEventListener('click', loadWorkspaces)
+  byId('documents-retry').addEventListener('click', loadWorkspaces)
+  byId('delete-document-close').addEventListener('click', () => deleteDocumentDialog.close())
+  byId('delete-document-cancel').addEventListener('click', () => deleteDocumentDialog.close())
+  deleteDocumentDialog.addEventListener('close', () => { pendingDeleteDocumentId = null })
+  byId('delete-document-confirm').addEventListener('click', async () => {
+    const workspace = activeWorkspace()
+    const documentId = pendingDeleteDocumentId
+    if (!workspace || !documentId) return
+    const button = byId('delete-document-confirm')
+    button.disabled = true
+    try {
+      await api(`/api/v1/workspaces/${workspace.id}/documents/${documentId}`, { method: 'DELETE' })
+      workspace.files = workspace.files.filter((file) => file.id !== documentId)
+      workspace.latestChecklist = null
+      syncWorkspaceChecklistActions(workspace)
+      deleteDocumentDialog.close()
+      renderFiles()
+      renderWorkspaces()
+      renderDocuments()
+    } catch (error) {
+      showToast(`${t('couldNotRemove')}: ${error.message}`)
+    } finally {
+      button.disabled = false
+    }
+  })
   byId('dismiss-notice').addEventListener('click', () => byId('build-notice').remove())
   byId('about-button').addEventListener('click', () => aboutDialog.showModal())
   byId('about-close').addEventListener('click', () => aboutDialog.close())
@@ -969,6 +1156,14 @@
   })
   byId('source-close').addEventListener('click', () => byId('source-dialog').close())
   byId('source-dialog').addEventListener('close', () => { byId('source-pdf-frame').src = 'about:blank' })
+  byId('checklist-retry').addEventListener('click', () => {
+    if (activeWorkspaceId) loadLatestChecklist(activeWorkspaceId)
+    else if (currentChecklistWorkspaceId) loadLatestChecklist(currentChecklistWorkspaceId)
+    else loadWorkspaces()
+  })
+  byId('checklist-active-status').addEventListener('click', () => {
+    if (activeWorkspaceId) openWorkspace(activeWorkspaceId)
+  })
   byId('review-close').addEventListener('click', () => byId('review-dialog').close())
   byId('review-cancel').addEventListener('click', () => byId('review-dialog').close())
   byId('review-type').addEventListener('change', syncReviewFields)
@@ -992,7 +1187,6 @@
     renderChecklist(latest.checklist, latest.checklistPath, true, latest.jobId, latest.workflow, latest.review, latest.workspaceId || activeWorkspaceId)
     navigate('checklist')
   })
-  byId('sort-button').addEventListener('click', () => showToast(t('sortNotice')))
   pdfInput.addEventListener('change', (event) => { addFiles(event.target.files); event.target.value = '' })
   const dropZone = byId('drop-zone')
   dropZone.addEventListener('dragover', (event) => { event.preventDefault(); dropZone.classList.add('dragging') })
@@ -1000,7 +1194,7 @@
   dropZone.addEventListener('drop', (event) => { event.preventDefault(); dropZone.classList.remove('dragging'); addFiles(event.dataTransfer.files) })
   dropZone.addEventListener('keydown', (event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); pdfInput.click() } })
 
-  ;[workspaceDialog, detailDialog, aboutDialog, coordinationDialog, byId('source-dialog'), byId('review-dialog'), byId('missing-dialog')].forEach((dialog) => dialog.addEventListener('click', (event) => {
+  ;[workspaceDialog, detailDialog, deleteDocumentDialog, aboutDialog, coordinationDialog, byId('source-dialog'), byId('review-dialog'), byId('missing-dialog')].forEach((dialog) => dialog.addEventListener('click', (event) => {
     const rect = dialog.getBoundingClientRect()
     const outside = event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom
     if (outside) dialog.close()

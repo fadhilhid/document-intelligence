@@ -41,6 +41,8 @@ Coordination progress is separate from the tender fulfillment assessment. The ap
 - Sales feedback is tender-specific and the review UI does not ask Sales whether it is reusable. Feedback is not included automatically in the next model request. Internal reviewers may later curate repeated, general patterns into explicit model guidance. Tender facts, citations, deadlines, and company status are never reused from an older checklist.
 - If multiple uploaded documents have the same original filename, the source link stays unavailable until the citation can be mapped unambiguously to one document ID.
 
+Checklist generation allows one active job per workspace. Reopening a workspace checks for and resumes monitoring an existing job; another start request reuses that job instead of spending model quota on a duplicate.
+
 ## Future export
 
 The first useful export is a reviewable spreadsheet or PDF containing the requirement, source/page, review and fulfillment state, owner, due date, response, evidence, and unresolved questions. Choose formats after sales-team feedback.

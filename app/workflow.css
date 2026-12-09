@@ -38,6 +38,14 @@
 .visual-page-review ul { margin: 5px 0 0; padding-left: 17px; }
 .visual-page-review li + li { margin-top: 5px; }
 .file-copy > .visual-page-review { white-space: normal; }
+.data-state { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 15px 17px; border: 1px solid var(--line); background: var(--paper); color: var(--muted); font-size: 12px; line-height: 1.5; }
+.data-state-error { border-left: 3px solid var(--danger); color: #75443b; }
+.data-state-error .text-button { flex: 0 0 auto; }
+.workspace-order { color: var(--muted); font-size: 11px; white-space: nowrap; }
+.browser-pdf-notice { margin: 0 0 10px; padding: 9px 12px; border-left: 3px solid var(--gold); background: #fbf5e8; color: #624c29; font-size: 11px; line-height: 1.5; }
+.confirm-dialog { width: min(520px, calc(100vw - 24px)); }
+.danger-button { min-height: 44px; padding: 0 16px; border: 1px solid var(--danger); border-radius: 5px; background: var(--danger); color: #fffefa; font-size: 12px; font-weight: 700; }
+.danger-button:hover { background: #85483d; border-color: #85483d; }
 .requirement-citation { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 7px; }
 .source-inline-link { min-height: 44px; padding: 5px 5px; border: 0; border-radius: 4px; background: transparent; color: var(--green-dark); font: inherit; text-decoration: underline; text-underline-offset: 2px; }
 .source-inline-link:hover { background: var(--green-wash); }

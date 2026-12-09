@@ -8,7 +8,7 @@ This repository contains the DocIntel browser app, a FastAPI backend, and produc
 
 ## Run the internal prototype
 
-Follow [the Hermes integration guide](docs/hermes/INTEGRATION.md) to configure Hermes and the backend. The app and Hermes can run as systemd user services with linger enabled. Bind DocIntel to `0.0.0.0:8000`, restrict port `8000` to the sales VPN/firewall, then open `http://<server-ip>:8000` from a sales device. Hermes stays bound to loopback; DocIntel has no sign-in or workspace-level access controls.
+Follow [the Hermes integration guide](docs/hermes/INTEGRATION.md) to configure Hermes and the backend. The app and Hermes can run as systemd user services with linger enabled. Bind DocIntel to all network interfaces on port `8000`, restrict that port to the sales VPN/firewall, then open `http://<DOCINTEL_HOST>:8000` from a sales device. Replace `<DOCINTEL_HOST>` locally with the approved server hostname or private IP; do not commit the real value. Hermes stays bound to loopback; DocIntel has no sign-in or workspace-level access controls.
 
 The initial checklist is a review draft, not a final compliance determination. Blank-text PDF pages are OCRed locally with PaddleOCR and marked for human verification. Pages containing embedded images can be opened in the source PDF and analyzed on request with the local PaddleOCR-VL model; CPU analysis may take several minutes per page. Checklist citations can be reviewed against their source pages, and reviewer feedback is stored against that checklist version. Feedback is not automatically carried into new checklists; any reusable guidance needs internal curation. Full technical compliance review and team accounts are not implemented.
 

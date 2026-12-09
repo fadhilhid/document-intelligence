@@ -14,9 +14,16 @@ router = APIRouter()
 
 
 @router.post("/api/v1/workspaces/{workspace_id}/checklist", status_code=202)
-async def start_checklist(workspace_id: str, background_tasks: BackgroundTasks) -> dict[str, str]:
+async def start_checklist(workspace_id: str, background_tasks: BackgroundTasks) -> dict[str, Any]:
     workspace_folder(workspace_id)
     with db_connect() as db:
+        db.execute("BEGIN IMMEDIATE")
+        active_job = db.execute(
+            "SELECT id,status FROM jobs WHERE workspace_id=? AND status IN ('queued','processing') ORDER BY created_at DESC LIMIT 1",
+            (workspace_id,),
+        ).fetchone()
+        if active_job is not None:
+            return {"jobId": active_job["id"], "status": active_job["status"], "reused": True}
         count = db.execute(
             "SELECT COUNT(*) FROM documents WHERE workspace_id=? AND extraction_status IN ('ready','needs_review')",
             (workspace_id,),
@@ -30,7 +37,20 @@ async def start_checklist(workspace_id: str, background_tasks: BackgroundTasks) 
             (job_id, workspace_id, now, now),
         )
     background_tasks.add_task(run_checklist_job, job_id, workspace_id)
-    return {"jobId": job_id, "status": "queued"}
+    return {"jobId": job_id, "status": "queued", "reused": False}
+
+
+@router.get("/api/v1/workspaces/{workspace_id}/checklist/active")
+async def active_checklist(workspace_id: str) -> dict[str, Any] | None:
+    workspace_folder(workspace_id)
+    with db_connect() as db:
+        row = db.execute(
+            "SELECT id,status,created_at,updated_at FROM jobs WHERE workspace_id=? AND status IN ('queued','processing') ORDER BY created_at DESC LIMIT 1",
+            (workspace_id,),
+        ).fetchone()
+    if row is None:
+        return None
+    return {"jobId": row["id"], "status": row["status"], "createdAt": row["created_at"], "updatedAt": row["updated_at"]}
 
 
 @router.get("/api/v1/jobs/{job_id}")
@@ -170,7 +190,7 @@ async def latest_checklist(workspace_id: str) -> dict[str, Any] | None:
 @router.put("/api/v1/jobs/{job_id}/requirements/{item_id}/review")
 async def save_requirement_review(job_id: str, item_id: str, body: RequirementReviewCreate) -> dict[str, Any]:
     comment = body.comment.strip()
-    suggested = body.suggestedRequirement.strip()
+    suggested = body.suggestedRequirement.strip() if body.reviewType == "correction_needed" else ""
     duplicate_id = body.duplicateOfItemId.strip()
     if body.reviewType == "correction_needed" and not comment:
         raise HTTPException(status_code=422, detail="Add a note describing the correction")

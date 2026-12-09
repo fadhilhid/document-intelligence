@@ -12,7 +12,7 @@ PDF extraction runs on the server and does not call an LLM. Checklist generation
 
 ## App API and Hermes API
 
-The web app calls its own FastAPI backend using same-origin paths. It does not call Hermes directly, and the Hermes API key never reaches the browser. FastAPI also serves the OpenAPI reference at `http://<server-ip>:8000/docs` when the app is running.
+The web app calls its own FastAPI backend using same-origin paths. It does not call Hermes directly, and the Hermes API key never reaches the browser. FastAPI also serves the OpenAPI reference at `http://<DOCINTEL_HOST>:8000/docs` when the app is running. Replace `<DOCINTEL_HOST>` locally with the approved server hostname or private IP; do not commit the real value.
 
 | DocIntel endpoint | Purpose |
 |---|---|
@@ -20,10 +20,11 @@ The web app calls its own FastAPI backend using same-origin paths. It does not c
 | `GET, POST /api/v1/workspaces` | List or create tender workspaces |
 | `POST /api/v1/workspaces/{id}/documents` | Upload PDFs as multipart form field `files` |
 | `POST /api/v1/workspaces/{id}/checklist` | Start checklist generation; returns a job ID |
+| `GET /api/v1/workspaces/{id}/checklist/active` | Check whether checklist generation is already running |
 | `GET /api/v1/jobs/{job_id}` | Poll job status and read the completed checklist |
 | `GET /api/v1/workspaces/{id}/checklist/latest` | Load the latest completed checklist |
 
-The backend separately calls Hermes at `http://127.0.0.1:8642/v1/chat/completions` using the bearer key configured on the server. Hermes must be on the same server as DocIntel because it reads the Markdown files by their server-side paths. Keep port `8642` private on loopback; only the DocIntel port needs to be reachable by sales devices.
+The backend separately calls Hermes at `http://localhost:8642/v1/chat/completions` using the bearer key configured on the server. Hermes must be on the same server as DocIntel because it reads the Markdown files by their server-side paths. Keep port `8642` private on loopback; only the DocIntel port needs to be reachable by sales devices.
 
 ## Hermes API server setup
 
@@ -32,7 +33,7 @@ The Hermes API server is not enabled automatically by this project. Configure it
 ```dotenv
 API_SERVER_ENABLED=true
 API_SERVER_KEY=<a-long-random-secret>
-API_SERVER_HOST=127.0.0.1
+API_SERVER_HOST=localhost
 API_SERVER_PORT=8642
 ```
 
@@ -50,12 +51,12 @@ source .venv/bin/activate
 python -m pip install -r backend/requirements.txt
 export DOCINTEL_DATA_DIR="$PWD/var/docintel"
 export HERMES_API_KEY="<same-secret-as-API_SERVER_KEY>"
-export HERMES_BASE_URL="http://127.0.0.1:8642/v1"
+export HERMES_BASE_URL="http://localhost:8642/v1"
 export HERMES_MODEL="hermes-agent"
 uvicorn backend.main:app --host 0.0.0.0 --port 8000
 ```
 
-Find the server's private IP with `hostname -I`, then open `http://<server-ip>:8000` from a sales-team device. The browser app and its API share this IP and port. Allow inbound port `8000` only from the sales VPN/subnet in the server firewall. Keep Hermes port `8642` bound to loopback. For real tender documents, prefer HTTPS through a reverse proxy; direct Uvicorn access uses HTTP. The backend creates `var/docintel/tenders/` and `var/docintel/docintel.sqlite3` on first start. The configured size limit is 100 MiB per PDF; the large engineering-drawings file remains outside this pilot limit until storage and page-processing capacity are decided.
+Use the approved server hostname or private IP locally in `http://<DOCINTEL_HOST>:8000` from a sales-team device; do not commit the real value. The browser app and its API share this host and port. Allow inbound port `8000` only from the sales VPN/subnet in the server firewall. Keep Hermes port `8642` bound to loopback. For real tender documents, prefer HTTPS through a reverse proxy; direct Uvicorn access uses HTTP. The backend creates `var/docintel/tenders/` and `var/docintel/docintel.sqlite3` on first start. The configured size limit is 100 MiB per PDF; the large engineering-drawings file remains outside this pilot limit until storage and page-processing capacity are decided.
 
 ## Keep both processes running with systemd
 
