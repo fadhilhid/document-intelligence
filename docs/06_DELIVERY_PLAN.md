@@ -1,48 +1,74 @@
-# Delivery Plan
+# Product Roadmap
 
-## Prepare before production implementation
+Last updated: 9 December 2026. This roadmap captures the team's discussions and the current implementation. The V1.5–V1.7 labels are a working sequence, not frozen release scopes or delivery dates.
 
-1. The actual tender-package ZIP has been supplied. Its nine-PDF manifest and archive integrity were checked; an initial source-cited checklist was drafted in `docs/review/MASTRAN_ITS_initial_checklist.md`. Bid-team validation and a complete Annex B/Annex H traceability review remain outstanding.
-2. Resolve how to handle the 157,583,136-byte engineering drawings PDF, which exceeds the temporary 100 MiB upload limit, and whether users need ZIP package upload.
-3. Agree what counts as a checklist item, who confirms it, how fulfillment is expressed, and how output will be used.
-4. Resolve data location, hostname/TLS, access boundary, backups/retention, model-download strategy, and existing port conflicts.
-5. Decide whether ARAReader code will be reused; obtain license approval before copying source.
+## Current baseline — V1.4
 
-## Milestones
+DocIntel is an internal tender-screening workspace with:
 
-### M0 — Product and source assessment
+- Persistent workspaces, PDF uploads, server-side file storage, SQLite metadata, and page-marked Markdown extraction.
+- Local OCR for scanned PDF pages and on-demand local visual review of PDF pages containing images. Results need human verification; CPU analysis can take several minutes per page.
+- Hermes-generated, source-cited checklist drafts with priority, coverage notes, questions, structured personnel details, and source-page links.
+- Checklist-specific review feedback, missing-requirement reports, and coordination tracking with status, department, PIC, deadline, context, and timestamped updates.
+- English/Indonesian UI and a compact category/accordion presentation for requirement details.
 
-- Confirm the one-workspace-per-opportunity model and review/fulfillment vocabulary.
-- Inspect actual tender sample contents and build a manually reviewed, page-cited benchmark.
-- Record ARAReader reuse boundary and legal decision.
-- Confirm host readiness and infrastructure decisions.
+Current limits: no sign-in or workspace ACL; PDF-only upload at 100 MiB per file; no internal company-data matching; no proposal-document generation; no agreed backup/restore, retention, malware scanning, monitoring, production TLS, or hostname. Review feedback stays with its checklist version and is not automatically sent into future generations.
 
-### M1 — Safe application foundation
+## V1.5 — In progress: maintainability and sales validation
 
-- Compose, NGINX, database, Redis, MinIO, FastAPI health/auth skeleton, Alembic migrations, secrets/configuration, internal networks.
-- Validate only NGINX host ports, non-root app identities, persistent storage, and backup approach.
+- **Implemented:** extracted checklist view/source reading, checklist review, and coordination into `app/checklist-view.js`, `app/checklist-review.js`, and `app/coordination.js`. The entry point is down from 1,206 to 777 lines.
+- Continue moving workspace and document flows out of `app/app.js` while preserving the current behavior.
+- Have Sales validate checklist coverage, duplicates, priority, citations, personnel quantities/qualifications, and conflicts between the RFP and its annexes.
+- Use reviewed examples to improve extraction and checklist instructions. Keep corrections tender-specific by default; only internal reviewers should curate genuinely reusable patterns.
+- Keep requirement detail scannable: group related items, keep individual roles and independently verifiable conditions separate, and show details when a user opens an item.
 
-### M2 — Workspace, permissions, and uploads
+**Ready to move on when:** the team has a reviewed sample benchmark and the browser code can be changed by feature area without growing one central file further.
 
-- Login/RBAC; create tender workspaces; PDF validation; immutable original storage; asynchronous job status.
+## V1.6 (proposed) — Workspace access and sharing
 
-### M3 — Extraction and candidate requirements
+- Choose the sign-in path: Zimbra SSO if the available integration is suitable, or an administrator-managed allowlist as an interim option.
+- Define workspace roles and sharing: private workspaces are editable by their owner; an explicitly shared workspace can be viewed read-only by the permitted audience.
+- Read-only users cannot create workspaces, upload documents, generate checklists, or change review/coordination data.
+- Enforce access in the backend for every workspace and document operation; hiding buttons in the browser is not access control.
+- Record who created, shared, changed, or reviewed workspace content.
 
-- Native PDF text, scanned-page PaddleOCR, page-aware artifacts; candidate checklist generation with traceable citations; retries and versioning.
-- Benchmark against the manually reviewed package before making accuracy or timing claims.
+**Ready to move on when:** access boundaries are tested with separate accounts, including direct API requests, and the team has agreed who can invite users and share a workspace.
 
-### M4 — Review and fulfillment UI
+## V1.7 (proposed) — Document intake and operational readiness
 
-- Document reader with page citations, checklist correction/review, assignment, fulfillment, evidence, conflict handling, responsive UX.
+- Select additional formats from real Sales examples (for example DOCX, XLSX, and standalone images) and preserve page/sheet/file provenance in extracted content and citations.
+- Decide the size and handling policy for engineering drawings above the current 100 MiB PDF limit; benchmark storage, upload reliability, and processing time before raising the cap.
+- Agree model/provider use, tender-data handling, retention, cost limits, and user disclosure.
+- Set production hostname and TLS, backup/restore, monitoring, storage capacity, and malware scanning/quarantine policy before wider rollout.
 
-### M5 — Search, export, optional assistance
+**Ready to move on when:** each supported format has a reviewed extraction benchmark and the operating team can restore the service and its data from backup.
 
-- ACL-filtered full-text search; useful reviewed checklist export; optional LLM adapter only after provider/data approval.
+## V2 — Cross-check against internal company data
 
-### M6 — Hardening and rollout
+- Connect only approved internal sources, such as project and finance records, after workspace access and data-governance controls are in place.
+- Evaluate a local model on the Mini PC against representative, human-reviewed tenders and internal records; measure quality, latency, and resource use before choosing a model or scope.
+- Show matches with links to the internal evidence and explain uncertainty, conflicts, and stale records.
+- Keep company fulfilment as “Not assessed” unless the evidence supports an explicit human decision. A model match is evidence for review, not a compliance decision.
 
-- Audit, malware scanning decision, rate limits, backup/restore demonstration, monitoring, user acceptance and runbook.
+**Ready to move on when:** access to internal evidence is authorized, the benchmark meets agreed quality and performance thresholds, and reviewers can trace every proposed match to its source.
 
-## Current prototype boundary
+## V3 — Draft proposal and supporting documents
 
-`app/` is a no-dependency browser shell. It supports an in-memory workspace and PDF filename selection only. It has no server, authentication, persistent storage, PDF text extraction, OCR, checklist generation, or document transmission. It is a UI foundation, not a deployable production app.
+- Draft proposal sections and requested supporting documents from the reviewed tender checklist, approved internal evidence, and company templates.
+- Keep source links and unresolved questions attached to each draft section; flag missing or conflicting information instead of filling gaps with guesses.
+- Provide human editing and approval before export or submission. Never submit a tender response automatically.
+
+**Ready to move on when:** the team approves the templates, source/approval workflow, and a benchmark of generated drafts reviewed by Sales and the relevant technical or legal teams.
+
+## Deferred until user feedback supports it
+
+- Generic checklist export to Excel/PDF; the current priority is a consistent, readable checklist and an effective review flow.
+- ZIP package upload, full technical-compliance matrices, and ARAReader source reuse. Revisit these only when there is a clear need; review ARAReader's license before reusing any code.
+
+## Decisions to keep visible
+
+- Which Zimbra SSO protocol and group/role mapping are available?
+- Who can access a shared workspace, and can access be revoked per person or group?
+- Which non-PDF formats and drawing sizes are common enough to support first?
+- Which internal data sources may be used, by which roles, and under what retention rules?
+- What measurable checklist and local-model quality/latency thresholds will Sales accept?

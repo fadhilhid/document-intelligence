@@ -7,22 +7,26 @@
     <meta name="description" content="A source-linked tender review workspace for sales teams." />
     <title>DocIntel · Tender desk</title>
     <link rel="stylesheet" href="./styles.css?v=20261203-documents-button-size" />
-    <link rel="stylesheet" href="./workflow.css?v=20261209-review-feedback-reset" />
-    <script src="./app.js?v=20261209-review-feedback-reset" defer></script>
+    <link rel="stylesheet" href="./workflow.css?v=20261209-workspace-tabs" />
+    <script type="module" src="./app.js?v=20261209-workspace-tabs"></script>
   </head>
   <body>
     <div class="app-shell">
       <aside class="sidebar" aria-label="Navigasi utama" id="sidebar">
-        <a class="brand" href="#workspace" aria-label="DocIntel home" id="brand-home">
-          <span><strong>DocIntel</strong><small>tender desk</small></span>
-        </a>
+        <div class="sidebar-header">
+          <a class="brand" href="#workspace" aria-label="DocIntel home" id="brand-home">
+            <span class="brand-mark" aria-hidden="true">▤</span>
+            <span><strong>DocIntel</strong><small>tender desk</small></span>
+          </a>
+          <button class="sidebar-toggle" id="sidebar-toggle" type="button" aria-controls="sidebar" aria-expanded="true" aria-label="Collapse sidebar" title="Collapse sidebar">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.75" y="3.25" width="14.5" height="13.5" rx="1.5"></rect><path d="m11.5 7-3 3 3 3"></path><path d="M6 3.5v13"></path></svg>
+          </button>
+        </div>
         <div class="side-label" data-i18n="workspaceNav">WORKSPACE</div>
         <nav class="nav-list">
-          <button class="nav-item active" type="button" data-view="workspace" data-i18n="tenderWorkspace">Tender workspace</button>
-          <button class="nav-item" type="button" data-view="checklist" data-i18n="requirements">Requirements</button>
-          <button class="nav-item" type="button" data-view="documents" data-i18n="documents">Documents</button>
+          <button class="nav-item active" type="button" data-view="workspace" data-nav-label="tenderWorkspace"><svg class="nav-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 6.25h6l1.7 1.8h7.3v8.2H2.5z"></path><path d="M2.5 6.25v-2h5.3l1.7 2"></path></svg><span data-i18n="tenderWorkspace">Tender workspace</span></button>
         </nav>
-        <label class="language-control"><span data-i18n="language">Language</span><select id="language-select" aria-label="Language"><option value="en">English</option><option value="id">Bahasa Indonesia</option></select></label>
+        <label class="language-control"><span data-i18n="language">Language</span><select id="language-select" aria-label="Language"><option value="en" data-full-label="English" data-compact-label="EN">English</option><option value="id" data-full-label="Bahasa Indonesia" data-compact-label="ID">Bahasa Indonesia</option></select></label>
       </aside>
 
       <main class="main-area">
@@ -31,25 +35,11 @@
           <div class="top-actions"><span class="prototype-tag"><span></span><span data-i18n="prototype">Prototype</span></span><button class="help-button" type="button" id="about-button" data-i18n="aboutBuild">About this build</button></div>
         </header>
 
-        <section class="page-content" id="view-workspace" aria-labelledby="page-title">
-          <div class="page-heading">
-            <div>
-              <p class="eyebrow" data-i18n="tenderDesk">TENDER REVIEW DESK</p>
-              <h1 id="page-title" data-i18n="headline">One tender, one clear workspace.</h1>
-              <p class="lede" data-i18n="intro">Keep the RFP and its annexes together while your team reviews requirements and evidence.</p>
-            </div>
+        <section class="page-content workspace-page" id="view-workspace" aria-labelledby="list-title">
+          <div id="workspace-list-view">
+          <div class="workspace-toolbar">
+            <div class="workspace-list-heading"><h1 id="list-title" data-i18n="yourWorkspaces">Workspaces</h1><span class="count-chip" id="workspace-count">0</span></div>
             <button class="primary-button" id="new-workspace" type="button"><span aria-hidden="true">＋</span><span data-i18n="newWorkspace">New workspace</span></button>
-          </div>
-
-          <div class="notice" role="status" id="build-notice">
-            <span class="notice-icon" aria-hidden="true">i</span>
-            <p><strong data-i18n="internalPrototype">Internal prototype.</strong> <span data-i18n="privacyNotice">PDFs are stored on this server and converted there. Checklist generation uses the Hermes model configured by the administrator.</span></p>
-            <button class="notice-close" type="button" aria-label="Dismiss notice" id="dismiss-notice">×</button>
-          </div>
-
-          <div class="overview-row">
-            <div class="section-title"><div><h2 id="list-title" data-i18n="yourWorkspaces">Your workspaces</h2><p id="list-subtitle" data-i18n="workspaceSubhead">Tender documents, gathered in one place.</p></div><span class="count-chip" id="workspace-count">0</span></div>
-            <span class="workspace-order" data-i18n="newestFirst">Newest first</span>
           </div>
 
           <div id="workspace-loading" class="data-state" role="status" data-i18n="loadingWorkspaces">Loading workspaces…</div>
@@ -63,14 +53,38 @@
             <small data-i18n="noDocsSession">No tender documents have been added in this session.</small>
           </div>
 
-          <footer class="page-foot"><span>DocIntel</span><span data-i18n="footerLine">Evidence first. Decisions stay with your team.</span></footer>
-        </section>
+          <div class="notice" role="status" id="build-notice">
+            <span class="notice-icon" aria-hidden="true">i</span>
+            <p><strong data-i18n="internalPrototype">Internal prototype.</strong> <span data-i18n="privacyNotice">PDFs are stored on this server and converted there. Checklist generation uses the Hermes model configured by the administrator.</span></p>
+            <button class="notice-close" type="button" aria-label="Dismiss notice" id="dismiss-notice">×</button>
+          </div>
+          </div>
 
-        <section class="page-content hidden" id="view-checklist" aria-labelledby="checklist-title">
-          <div class="page-heading compact-heading"><div><p class="eyebrow" data-i18n="reviewQueue">REVIEW QUEUE</p><h1 id="checklist-title" data-i18n="requirements">Requirements</h1><p class="lede" data-i18n="requirementsIntro">Candidate items need a source citation and human review before they become commitments.</p></div></div>
+          <section class="workspace-detail-page hidden" id="workspace-detail-view" aria-labelledby="detail-title">
+            <header class="workspace-detail-heading">
+              <div><p class="eyebrow" data-i18n="tenderPackage">TENDER PACKAGE</p><h1 id="detail-title">Workspace</h1><div class="detail-meta" id="detail-meta"></div></div>
+              <div class="workspace-detail-actions"><button class="secondary-button" id="generate-button" type="button" data-i18n="buildChecklist">Build requirement checklist</button><button class="primary-button hidden" id="view-checklist-button" type="button" data-i18n="viewChecklist">View requirement checklist</button></div>
+            </header>
+            <nav class="workspace-tabs" id="workspace-tabs" role="tablist" aria-label="Workspace tabs" data-i18n-aria="workspaceSections">
+              <button class="workspace-tab active" id="workspace-tab-documents" role="tab" type="button" tabindex="0" aria-controls="workspace-panel-documents" aria-selected="true" data-view="documents"><span data-i18n="documents">Documents</span><span class="count-chip" id="workspace-documents-count">0</span></button>
+              <button class="workspace-tab" id="workspace-tab-checklist" role="tab" type="button" tabindex="-1" aria-controls="workspace-panel-checklist" aria-selected="false" data-view="checklist"><span data-i18n="requirements">Requirements</span><span class="count-chip" id="workspace-requirements-count">0</span></button>
+            </nav>
+
+            <div class="workspace-tab-panel" id="workspace-panel-documents" role="tabpanel" aria-labelledby="workspace-tab-documents">
+              <div class="section-title document-heading"><div><h2 data-i18n="sourceDocuments">Source documents</h2><p data-i18n="sourceDocumentsHelp">Original PDFs are stored on this server; a page-marked Markdown copy is extracted there.</p></div><span class="count-chip" id="document-count">0</span></div>
+              <label class="drop-zone" id="drop-zone" for="pdf-input" tabindex="0">
+                <input id="pdf-input" type="file" accept="application/pdf,.pdf" multiple />
+                <span class="upload-mark" aria-hidden="true">↑</span><strong data-i18n="addTenderPdfs">Add tender PDFs</strong><span data-i18n="dropFiles">Choose files or drop them here · PDF · up to 100 MB each</span>
+              </label>
+              <div class="file-list" id="file-list"></div>
+              <div class="upload-state" id="upload-state" role="status" aria-live="polite"></div>
+              <div class="processing-note"><span class="processing-dot"></span><span id="processing-message"><strong>Files stay on this server.</strong> Uploading stores each PDF and extracts page text here. Clicking “Build requirement checklist” asks the backend to send the extracted Markdown paths to the configured Hermes API.</span></div>
+            </div>
+
+            <div class="workspace-tab-panel hidden" id="workspace-panel-checklist" role="tabpanel" aria-labelledby="workspace-tab-checklist">
           <div id="checklist-loading" class="data-state hidden" role="status"><span id="checklist-loading-message" data-i18n="loadingChecklist">Loading checklist…</span><button class="text-button hidden" id="checklist-active-status" type="button" data-i18n="viewJobStatus">View job status</button></div>
           <div id="checklist-load-error" class="data-state data-state-error hidden" role="alert"><span id="checklist-load-error-message"></span><button class="text-button" id="checklist-retry" type="button" data-i18n="retry">Retry</button></div>
-          <div class="empty-state secondary-empty hidden" id="checklist-empty"><div class="empty-illustration checklist-mark" aria-hidden="true">☷</div><h2 data-i18n="noChecklist">No checklist yet</h2><p data-i18n="noChecklistHelp">Select a tender workspace below to view its checklist or create one.</p><button class="text-button" type="button" data-go="workspace" data-i18n="goTenderWorkspace">Go to tender workspace</button><div class="requirements-workspaces" id="requirements-workspaces"></div></div>
+          <div class="empty-state secondary-empty hidden" id="checklist-empty"><div class="empty-illustration checklist-mark" aria-hidden="true">☷</div><h2 data-i18n="noChecklist">No checklist yet</h2><p data-i18n="noChecklistHelp">Build a checklist from the Documents tab.</p><button class="text-button" type="button" data-go="documents" data-i18n="goTenderWorkspace">Go to documents</button></div>
           <div class="checklist-content hidden" id="checklist-content">
             <div class="checklist-summary"><div><p class="eyebrow" data-i18n="draftReview">DRAFT FOR HUMAN REVIEW</p><p id="checklist-summary"></p><small id="checklist-path"></small></div><span class="count-chip" id="checklist-count"></span></div>
             <div id="checklist-priority-overview"></div>
@@ -79,20 +93,13 @@
             <div id="checklist-review-overview"></div>
             <div class="requirement-list" id="checklist-items"></div>
             <div class="checklist-questions" id="checklist-questions"></div>
-          </div>
-        </section>
+            </div>
+          </section>
 
-        <section class="page-content hidden" id="view-documents" aria-labelledby="documents-title">
-          <div class="page-heading compact-heading"><div><p class="eyebrow" data-i18n="sourceMaterial">SOURCE MATERIAL</p><h1 id="documents-title" data-i18n="documents">Documents</h1><p class="lede" data-i18n="documentsIntro">Keep each RFP and annex in the tender package it belongs to.</p></div></div>
-          <div id="documents-loading" class="data-state hidden" role="status" data-i18n="loadingWorkspaces">Loading workspaces…</div>
-          <div id="documents-load-error" class="data-state data-state-error hidden" role="alert"><span data-i18n="workspaceLoadFailed">Workspaces could not be loaded.</span><button class="text-button" id="documents-retry" type="button" data-i18n="retry">Retry</button></div>
-          <div class="empty-state secondary-empty hidden" id="documents-empty"><div class="empty-illustration checklist-mark" aria-hidden="true">▧</div><h2 data-i18n="noDocuments">No documents yet</h2><p data-i18n="noDocumentsHelp">Upload tender PDFs to a workspace to see their extraction status here.</p><button class="text-button" type="button" data-go="workspace" data-i18n="goTenderWorkspace">Go to tender workspace</button></div>
-          <div class="documents-content hidden" id="documents-content"><div class="documents-overview" id="documents-overview"></div><div class="workspace-documents-list" id="documents-list"></div></div>
+          <footer class="page-foot"><span>DocIntel</span><span data-i18n="footerLine">Evidence first. Decisions stay with your team.</span></footer>
         </section>
       </main>
     </div>
-    <button class="sidebar-reveal-trigger" type="button" id="sidebar-reveal-trigger" aria-label="Show navigation"><span class="sr-only" data-i18n="showSidebar">Show sidebar</span></button>
-
     <dialog id="workspace-dialog" class="modal" aria-labelledby="dialog-title">
       <form id="workspace-form">
         <div class="modal-head"><div><p class="eyebrow" data-i18n="newPackage">NEW PACKAGE</p><h2 id="dialog-title" data-i18n="createTenderWorkspace">Create a tender workspace</h2></div><button class="icon-button" id="workspace-close" type="button" aria-label="Close dialog" data-i18n-aria="closeDialog">×</button></div>
@@ -105,20 +112,6 @@
         <input id="closing-date" name="closingDate" type="date" />
         <div class="modal-actions"><button class="secondary-button" id="workspace-cancel" type="button" data-i18n="cancel">Cancel</button><button class="primary-button" id="create-button" type="submit" data-i18n="createWorkspace">Create workspace</button></div>
       </form>
-    </dialog>
-
-    <dialog id="detail-dialog" class="modal detail-modal" aria-labelledby="detail-title">
-      <div class="modal-head"><div><p class="eyebrow" data-i18n="tenderPackage">TENDER PACKAGE</p><h2 id="detail-title">Workspace</h2></div><button class="icon-button" id="detail-close" type="button" aria-label="Close dialog" data-i18n-aria="closeDialog">×</button></div>
-      <div class="detail-meta" id="detail-meta"></div>
-      <div class="section-title document-heading"><div><h3 data-i18n="sourceDocuments">Source documents</h3><p data-i18n="sourceDocumentsHelp">Original PDFs are stored on this server; a page-marked Markdown copy is extracted there.</p></div><span class="count-chip" id="document-count">0</span></div>
-      <label class="drop-zone" id="drop-zone" for="pdf-input" tabindex="0">
-        <input id="pdf-input" type="file" accept="application/pdf,.pdf" multiple />
-        <span class="upload-mark" aria-hidden="true">↑</span><strong data-i18n="addTenderPdfs">Add tender PDFs</strong><span data-i18n="dropFiles">Choose files or drop them here · PDF · up to 100 MB each</span>
-      </label>
-      <div class="file-list" id="file-list"></div>
-      <div class="upload-state" id="upload-state" role="status" aria-live="polite"></div>
-      <div class="processing-note"><span class="processing-dot"></span><span id="processing-message"><strong>Files stay on this server.</strong> Uploading stores each PDF and extracts page text here. Clicking “Build requirement checklist” asks the backend to send the extracted Markdown paths to the configured Hermes API.</span></div>
-      <div class="modal-actions"><button class="secondary-button" id="detail-done" type="button" data-i18n="done">Done</button><button class="primary-button" id="generate-button" type="button" data-i18n="buildChecklist">Build requirement checklist</button><button class="primary-button hidden" id="view-checklist-button" type="button" data-i18n="viewChecklist">View requirement checklist</button></div>
     </dialog>
 
     <dialog id="delete-document-dialog" class="modal confirm-dialog" aria-labelledby="delete-document-title">

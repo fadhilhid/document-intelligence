@@ -19,7 +19,7 @@ The initial checklist is a review draft, not a final compliance determination. B
 - `docs/03_ARCHITECTURE.md` — proposed service and data flow
 - `docs/04_TENDER_WORKFLOW.md` — package review and checklist behavior
 - `docs/05_DATA_MODEL.md` — proposed core entities
-- `docs/06_DELIVERY_PLAN.md` — milestones and first implementation sequence
+- `docs/06_DELIVERY_PLAN.md` — current product roadmap based on the team's discussions
 - `docs/07_OPEN_DECISIONS.md` — decisions that need evidence or owner input
 - `docs/DESIGN.md` — visual and interaction direction
 - `docs/review/MASTRAN_ITS_initial_checklist.md` — initial source-cited checklist draft for the supplied MASTRAN ITS tender package
