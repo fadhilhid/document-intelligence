@@ -85,6 +85,20 @@ def init_db() -> None:
                 created_at TEXT NOT NULL,
                 FOREIGN KEY (job_id, item_id) REFERENCES requirement_workflows(job_id, item_id) ON DELETE CASCADE
             );
+            CREATE TABLE IF NOT EXISTS checklist_review_events (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                job_id TEXT NOT NULL REFERENCES jobs(id) ON DELETE CASCADE,
+                item_id TEXT,
+                review_type TEXT NOT NULL,
+                comment TEXT NOT NULL DEFAULT '',
+                suggested_requirement TEXT NOT NULL DEFAULT '',
+                duplicate_of_item_id TEXT NOT NULL DEFAULT '',
+                source_document_id TEXT,
+                source_page INTEGER,
+                created_at TEXT NOT NULL
+            );
+            CREATE INDEX IF NOT EXISTS idx_checklist_review_events_job_item
+                ON checklist_review_events(job_id,item_id,id DESC);
             """
         )
         workflow_columns = {row["name"] for row in db.execute("PRAGMA table_info(requirement_workflows)")}
@@ -161,6 +175,46 @@ def get_requirement_workflows(job_id: str, checklist: dict[str, Any] | None) -> 
         if row["item_id"] in states:
             states[row["item_id"]]["notes"].append({"note": row["note"], "createdAt": row["created_at"]})
     return states
+
+
+def get_checklist_review_payload(job_id: str, checklist: dict[str, Any] | None) -> dict[str, Any]:
+    checklist_items = checklist.get("items", []) if isinstance(checklist, dict) else []
+    item_ids = {
+        str(item.get("id"))
+        for item in checklist_items
+        if isinstance(item, dict) and item.get("id")
+    }
+    latest_reviews: dict[str, dict[str, Any]] = {}
+    issues: list[dict[str, Any]] = []
+    with db_connect() as db:
+        rows = db.execute(
+            """SELECT e.*,d.original_name AS source_document_name
+               FROM checklist_review_events e
+               LEFT JOIN documents d ON d.id=e.source_document_id
+               WHERE e.job_id=? ORDER BY e.id""",
+            (job_id,),
+        ).fetchall()
+    for row in rows:
+        event = {
+            "id": row["id"],
+            "reviewType": row["review_type"],
+            "comment": row["comment"],
+            "suggestedRequirement": row["suggested_requirement"],
+            "duplicateOfItemId": row["duplicate_of_item_id"],
+            "createdAt": row["created_at"],
+        }
+        if row["item_id"] is None and row["review_type"] == "missing_requirement":
+            issues.append(
+                {
+                    **event,
+                    "documentId": row["source_document_id"],
+                    "document": row["source_document_name"] or "",
+                    "page": row["source_page"],
+                }
+            )
+        elif row["item_id"] in item_ids:
+            latest_reviews[row["item_id"]] = event
+    return {"items": latest_reviews, "issues": issues}
 
 
 def slugify(value: str, fallback: str = "dokumen") -> str:

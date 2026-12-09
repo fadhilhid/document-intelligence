@@ -7,8 +7,8 @@
     <meta name="description" content="A source-linked tender review workspace for sales teams." />
     <title>DocIntel · Tender desk</title>
     <link rel="stylesheet" href="./styles.css?v=20261203-documents-button-size" />
-    <link rel="stylesheet" href="./workflow.css?v=20261203-v14.2-local-visual-review" />
-    <script src="./app.js?v=20261203-v14.2-local-visual-review" defer></script>
+    <link rel="stylesheet" href="./workflow.css?v=20261207-coordination-link-arrow" />
+    <script src="./app.js?v=20261207-coordination-link-arrow" defer></script>
   </head>
   <body>
     <div class="app-shell">
@@ -72,6 +72,7 @@
             <div id="checklist-priority-overview"></div>
             <div id="checklist-coordination-summary"></div>
             <div id="checklist-gaps"></div>
+            <div id="checklist-review-overview"></div>
             <div class="requirement-list" id="checklist-items"></div>
             <div class="checklist-questions" id="checklist-questions"></div>
           </div>
@@ -139,6 +140,46 @@
         <div class="coordination-update-actions"><small id="coordination-update-state" aria-live="polite"></small><button class="secondary-button" id="coordination-add-update" type="button" data-i18n="addUpdate">Add update</button></div>
       </section>
       <div class="modal-actions"><button class="secondary-button" id="coordination-done" type="button" data-i18n="done">Done</button></div>
+    </dialog>
+
+    <dialog id="source-dialog" class="modal source-dialog" aria-labelledby="source-dialog-title">
+      <div class="modal-head"><div><p class="eyebrow" data-i18n="sourceMaterial">SOURCE MATERIAL</p><h2 id="source-dialog-title" data-i18n="sourcePageTitle">Source page</h2></div><button class="icon-button" id="source-close" type="button" aria-label="Close dialog" data-i18n-aria="closeDialog">×</button></div>
+      <div class="source-dialog-meta"><strong id="source-document-name"></strong><span id="source-section-label"></span><div id="source-page-picker" class="source-page-picker"></div><a id="source-open-new-tab" target="_blank" rel="noopener" data-i18n="openPdfNewTab">Open PDF in a new tab</a></div>
+      <div class="source-dialog-body"><iframe id="source-pdf-frame" title="Source PDF page"></iframe><aside><h3 data-i18n="sourceEvidence">Checklist evidence to verify</h3><p id="source-requirement"></p><h4 data-i18n="evidenceLabel">Evidence note</h4><p id="source-evidence"></p></aside></div>
+    </dialog>
+
+    <dialog id="review-dialog" class="modal review-dialog" aria-labelledby="review-dialog-title">
+      <form id="review-form">
+        <div class="modal-head"><div><p class="eyebrow" data-i18n="checklistReview">Checklist review</p><span id="review-item-id" class="requirement-id"></span><h2 id="review-dialog-title"></h2></div><button class="icon-button" id="review-close" type="button" aria-label="Close dialog" data-i18n-aria="closeDialog">×</button></div>
+        <label class="field-label" for="review-type"><span data-i18n="reviewConfirmChoice">Choose a review result</span></label>
+        <select id="review-type" required><option value="unreviewed" data-i18n="reviewReset">Not reviewed</option><option value="confirmed" data-i18n="reviewConfirmed">Confirmed accurate</option><option value="correction_needed" data-i18n="reviewCorrection">Needs correction</option><option value="duplicate" data-i18n="reviewDuplicate">Duplicate</option></select>
+        <div id="review-correction-fields" class="review-extra-fields hidden">
+          <label class="field-label" for="review-comment"><span data-i18n="reviewComment">What should be corrected?</span></label>
+          <textarea id="review-comment" maxlength="2000" rows="3" placeholder="Describe what is inaccurate or missing in this item" data-i18n-placeholder="reviewCommentPlaceholder"></textarea>
+          <label class="field-label" for="review-suggested"><span data-i18n="suggestedRequirement">Suggested wording (optional)</span></label>
+          <textarea id="review-suggested" maxlength="2000" rows="2" placeholder="" data-i18n-placeholder="suggestedRequirement"></textarea>
+        </div>
+        <div id="review-duplicate-fields" class="review-extra-fields hidden">
+          <label class="field-label" for="review-duplicate-target"><span data-i18n="duplicateTarget">Duplicate of requirement</span></label>
+          <select id="review-duplicate-target"></select>
+          <label class="field-label" for="review-duplicate-comment"><span data-i18n="duplicateComment">Optional note</span></label>
+          <textarea id="review-duplicate-comment" maxlength="2000" rows="2"></textarea>
+        </div>
+        <small id="review-save-state" class="workflow-save-state" aria-live="polite"></small>
+        <div class="modal-actions"><button class="secondary-button" id="review-cancel" type="button" data-i18n="cancel">Cancel</button><button class="primary-button" id="review-save" type="submit" data-i18n="saveReview">Save review</button></div>
+      </form>
+    </dialog>
+
+    <dialog id="missing-dialog" class="modal review-dialog" aria-labelledby="missing-dialog-title">
+      <form id="missing-form">
+        <div class="modal-head"><div><p class="eyebrow" data-i18n="checklistReview">Checklist review</p><h2 id="missing-dialog-title" data-i18n="reportMissingTitle">Report a missing requirement</h2></div><button class="icon-button" id="missing-close" type="button" aria-label="Close dialog" data-i18n-aria="closeDialog">×</button></div>
+        <p class="modal-copy" data-i18n="reportMissingHelp">Record the source page and what the checklist missed. This report stays with this checklist.</p>
+        <label class="field-label" for="missing-document"><span data-i18n="sourceDocument">Source document</span></label><select id="missing-document" required></select>
+        <label class="field-label" for="missing-page"><span data-i18n="sourcePageNumber">PDF page number</span></label><input id="missing-page" type="number" min="1" required />
+        <label class="field-label" for="missing-description"><span data-i18n="missingDescription">What requirement was missed?</span></label><textarea id="missing-description" maxlength="2000" rows="4" placeholder="Describe the source statement that should be reviewed" data-i18n-placeholder="missingDescriptionPlaceholder" required></textarea>
+        <small id="missing-save-state" class="workflow-save-state" aria-live="polite"></small>
+        <div class="modal-actions"><button class="secondary-button" id="missing-cancel" type="button" data-i18n="cancel">Cancel</button><button class="primary-button" id="missing-save" type="submit" data-i18n="submitMissing">Save report</button></div>
+      </form>
     </dialog>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
   </body>

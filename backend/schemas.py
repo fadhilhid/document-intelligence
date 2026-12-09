@@ -17,3 +17,16 @@ class RequirementWorkflowUpdate(BaseModel):
 
 class RequirementWorkflowNoteCreate(BaseModel):
     note: str = Field(min_length=1, max_length=2000)
+
+
+class RequirementReviewCreate(BaseModel):
+    reviewType: Literal["unreviewed", "confirmed", "correction_needed", "duplicate"]
+    comment: str = Field(default="", max_length=2000)
+    suggestedRequirement: str = Field(default="", max_length=2000)
+    duplicateOfItemId: str = Field(default="", max_length=80)
+
+
+class ChecklistReviewIssueCreate(BaseModel):
+    documentId: str = Field(min_length=1, max_length=80)
+    page: int = Field(ge=1)
+    description: str = Field(min_length=1, max_length=2000)

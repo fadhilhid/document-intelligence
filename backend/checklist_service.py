@@ -85,7 +85,10 @@ def extract_json_object(content: str) -> dict[str, Any]:
 
 
 def normalize_checklist(data: dict[str, Any], documents: list[sqlite3.Row]) -> dict[str, Any]:
-    known_names = {document["original_name"] for document in documents}
+    documents_by_name: dict[str, list[str]] = {}
+    for document in documents:
+        documents_by_name.setdefault(document["original_name"], []).append(document["id"])
+    known_names = set(documents_by_name)
     normalized_items: list[dict[str, Any]] = []
     seen_item_ids: set[str] = set()
     for index, raw_item in enumerate(data.get("items", []), start=1):
@@ -107,6 +110,7 @@ def normalize_checklist(data: dict[str, Any], documents: list[sqlite3.Row]) -> d
             priority = "unclassified"
         source = raw_item.get("source") if isinstance(raw_item.get("source"), dict) else {}
         source_name = str(source.get("document") or "")
+        matching_document_ids = documents_by_name.get(source_name, [])
         pages = source.get("pages") if isinstance(source.get("pages"), list) else []
         safe_pages = [int(page) for page in pages if str(page).isdigit() and int(page) > 0]
         raw_personnel = raw_item.get("personnel") if isinstance(raw_item.get("personnel"), dict) else None
@@ -130,9 +134,11 @@ def normalize_checklist(data: dict[str, Any], documents: list[sqlite3.Row]) -> d
                 "status": "Not assessed",
                 "source": {
                     "document": source_name,
+                    "document_id": matching_document_ids[0] if len(matching_document_ids) == 1 else "",
                     "pages": safe_pages,
                     "section": str(source.get("section") or "").strip(),
                     "valid_document": source_name in known_names,
+                    "ambiguous_document": len(matching_document_ids) > 1,
                 },
                 "review_note": str(raw_item.get("review_note") or "").strip(),
             }

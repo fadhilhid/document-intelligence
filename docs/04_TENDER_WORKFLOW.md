@@ -12,7 +12,7 @@ Each checklist row should contain:
 - **Category:** prerequisite, submission/deliverable, technical/functional, commercial/legal, operational, or unclassified. Categories are organizational labels, not conclusions about compliance.
 - **Source:** document ID, displayed filename, page number, and quoted/supporting excerpt.
 - **Interpretation:** mandatory/conditional/unclear only when the source supports it; otherwise `Needs interpretation`.
-- **Review state:** `Needs review`, `Confirmed`, `Rejected`, `Conflict to resolve`.
+- **Review state:** `Not reviewed`, `Confirmed`, `Needs correction`, or `Duplicate`. This is checklist review feedback, separate from fulfillment status.
 - **Fulfillment:** `Not assessed`, `Can fulfill`, `Partially fulfill`, `Cannot fulfill`, `Not applicable`.
 - **Response and evidence:** proposed response, internal evidence/document link, explanation, reviewer, owner, due date.
 - **History:** actor, time, source extraction version, and changed fields.
@@ -31,6 +31,15 @@ Coordination progress is separate from the tender fulfillment assessment. The ap
 - Do not convert a general description into a company obligation unless a reviewer accepts it.
 - Low-quality OCR, missing page mapping, tables/figures, and ambiguous references go to manual review.
 - A completion percentage must distinguish unreviewed items from fulfilled items; unknown is not equivalent to complete.
+
+## Checklist citation and feedback flow
+
+- A citation's PDF page link opens the cited source page alongside the requirement and its evidence note. The first version navigates to a page; it does not highlight a sentence because extraction does not retain source coordinates.
+- A reviewer can mark an item `Confirmed`, `Needs correction`, or `Duplicate`, or reset it to `Not reviewed`. A correction requires a note and may include suggested wording. A duplicate points to another requirement ID. These review states are separate from tender fulfillment and coordination status.
+- A reviewer can report a missed requirement by selecting a source document and page and describing the omitted statement. It remains a checklist-level issue rather than creating an accepted requirement automatically.
+- Review events are attached to the checklist job/version. They are kept in the same SQLite database and do not change the generated checklist text or fulfillment value.
+- Sales feedback is tender-specific and the review UI does not ask Sales whether it is reusable. Feedback is not included automatically in the next model request. Internal reviewers may later curate repeated, general patterns into explicit model guidance. Tender facts, citations, deadlines, and company status are never reused from an older checklist.
+- If multiple uploaded documents have the same original filename, the source link stays unavailable until the citation can be mapped unambiguously to one document ID.
 
 ## Future export
 
