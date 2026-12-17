@@ -1,18 +1,18 @@
 # Product Roadmap
 
-Last updated: 9 December 2026. This roadmap captures the team's discussions and the current implementation. The V1.5–V1.7 labels are a working sequence, not frozen release scopes or delivery dates.
+Last updated: 15 December 2026. This roadmap captures the team's discussions and the current implementation. The V1.5–V1.8 labels are a working sequence, not frozen release scopes or delivery dates.
 
 ## Current baseline — V1.4
 
 DocIntel is an internal tender-screening workspace with:
 
-- Persistent workspaces, PDF uploads, server-side file storage, SQLite metadata, and page-marked Markdown extraction.
+- Persistent workspaces, PDF/DOCX/XLSX uploads, server-side file storage, SQLite metadata, and format-specific Markdown extraction with source locators.
 - Local OCR for scanned PDF pages and on-demand local visual review of PDF pages containing images. Results need human verification; CPU analysis can take several minutes per page.
 - Hermes-generated, source-cited checklist drafts with priority, coverage notes, questions, structured personnel details, and source-page links.
 - Checklist-specific review feedback, missing-requirement reports, and coordination tracking with status, department, PIC, deadline, context, and timestamped updates.
 - English/Indonesian UI and a compact category/accordion presentation for requirement details.
 
-Current limits: no sign-in or workspace ACL; PDF-only upload at 100 MiB per file; no internal company-data matching; no proposal-document generation; no agreed backup/restore, retention, malware scanning, monitoring, production TLS, or hostname. Review feedback stays with its checklist version and is not automatically sent into future generations.
+Current limits: local sign-in and workspace ACL are implemented as a private prototype, but network use still needs HTTPS/TLS; 100 MiB per file; local OCR and visual review cover PDFs, while image-only content inside Office files is not OCRed; no internal company-data matching; no proposal-document generation; no agreed backup/restore, retention, malware scanning, monitoring, or production hostname. Review feedback stays with its checklist version and is not automatically sent into future generations.
 
 ## V1.5 — In progress: maintainability and sales validation
 
@@ -24,24 +24,35 @@ Current limits: no sign-in or workspace ACL; PDF-only upload at 100 MiB per file
 
 **Ready to move on when:** the team has a reviewed sample benchmark and the browser code can be changed by feature area without growing one central file further.
 
-## V1.6 (proposed) — Workspace access and sharing
+## V1.6 — Additional document formats (current milestone)
 
-- Choose the sign-in path: Zimbra SSO if the available integration is suitable, or an administrator-managed allowlist as an interim option.
-- Define workspace roles and sharing: private workspaces are editable by their owner; an explicitly shared workspace can be viewed read-only by the permitted audience.
-- Read-only users cannot create workspaces, upload documents, generate checklists, or change review/coordination data.
-- Enforce access in the backend for every workspace and document operation; hiding buttons in the browser is not access control.
-- Record who created, shared, changed, or reviewed workspace content.
+- **Implemented in this milestone:** upload DOCX and XLSX alongside PDF, extract their text locally, and preserve paragraph/table-row or worksheet/cell locators in checklist citations and review reports.
+- Keep original files unchanged. Office extraction does not OCR embedded images or calculate spreadsheet formulas; formula text and cached values are retained where available.
+- Keep the 100 MiB per-file limit. Validate extraction and source references against representative Sales documents before widening format support.
 
-**Ready to move on when:** access boundaries are tested with separate accounts, including direct API requests, and the team has agreed who can invite users and share a workspace.
+**Ready to move on when:** Sales has checked extraction and citations on representative DOCX and XLSX files.
 
-## V1.7 (proposed) — Document intake and operational readiness
+## V1.7 — Local accounts and workspace sharing
 
-- Select additional formats from real Sales examples (for example DOCX, XLSX, and standalone images) and preserve page/sheet/file provenance in extracted content and citations.
-- Decide the size and handling policy for engineering drawings above the current 100 MiB PDF limit; benchmark storage, upload reliability, and processing time before raising the cap.
+- **Implemented (prototype):** local email/password sign-in, Argon2 password hashes, server-side expiring sessions, CSRF protection on write endpoints, login attempt throttling, and interactive CLI account provisioning. No Zimbra connection and no public registration.
+- **Implemented (prototype):** workspaces are private to their owner by default; owners may share them read-only with other signed-in users. The backend enforces read/write access for document, checklist, review, and coordination APIs.
+- Existing unowned workspaces are assigned to the first administrator during bootstrap. New Sales accounts must change their initial password.
+- Before network rollout, configure HTTPS/TLS and `DOCINTEL_COOKIE_SECURE=true`; current HTTP does not protect credentials or session cookies in transit. Keep firewall/VPN restrictions in place. Confirm account bootstrap, private/shared access, and read-only behavior with the operator and Sales.
+
+**Ready to move on when:** HTTPS is active and account setup/access behavior has been confirmed on the deployed service.
+
+## V1.8 (proposed) — DocIntel rebrand
+
+- Choose the product name and logo with the team, then update the app identity and related documentation together.
+
+**Ready to move on when:** the name and logo are approved and consistently applied across the app and docs.
+
+## Operational work before wider rollout
+
+- Complete HTTPS/TLS before network use of local credentials; Zimbra SSO remains out of scope pending coordination with the office IT team.
+- Decide the size and handling policy for engineering drawings above the current 100 MiB per-file limit; benchmark storage, upload reliability, and processing time before raising it.
 - Agree model/provider use, tender-data handling, retention, cost limits, and user disclosure.
-- Set production hostname and TLS, backup/restore, monitoring, storage capacity, and malware scanning/quarantine policy before wider rollout.
-
-**Ready to move on when:** each supported format has a reviewed extraction benchmark and the operating team can restore the service and its data from backup.
+- Set production hostname and TLS, backup/restore, monitoring, storage capacity, and malware scanning/quarantine policy.
 
 ## V2 — Cross-check against internal company data
 
@@ -67,8 +78,7 @@ Current limits: no sign-in or workspace ACL; PDF-only upload at 100 MiB per file
 
 ## Decisions to keep visible
 
-- Which Zimbra SSO protocol and group/role mapping are available?
-- Who can access a shared workspace, and can access be revoked per person or group?
-- Which non-PDF formats and drawing sizes are common enough to support first?
+- Which product name and logo should replace DocIntel?
+- Which engineering-drawing sizes are common enough to support next?
 - Which internal data sources may be used, by which roles, and under what retention rules?
 - What measurable checklist and local-model quality/latency thresholds will Sales accept?

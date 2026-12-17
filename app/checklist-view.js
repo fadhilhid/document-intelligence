@@ -40,6 +40,11 @@ export function createChecklistView(context) {
     }
     const dialog = byId('source-dialog')
     const file = getWorkspaces().find((entry) => entry.id === workspaceId)?.files.find((entry) => entry.id === documentId)
+    const fileType = String(file?.fileType || file?.name?.split('.').pop() || 'pdf').toLowerCase()
+    if (fileType !== 'pdf') {
+      window.open(`/api/v1/workspaces/${workspaceId}/documents/${documentId}/source`, '_blank', 'noopener')
+      return
+    }
     byId('source-document-name').textContent = file?.name || source.document || ''
     byId('source-section-label').textContent = source.section ? `${t('sourceSection')}: ${source.section}` : ''
     byId('source-requirement').textContent = item?.requirement || ''
@@ -115,11 +120,19 @@ export function createChecklistView(context) {
       const priority = priorityOf(item)
       const source = item.source || {}
       const sourceId = sourceDocumentId(source)
-      const citation = [safeText(source.document), Array.isArray(source.pages) && source.pages.length
+      const sourceFile = getWorkspaces().find((entry) => entry.id === checklistWorkspaceId)?.files.find((file) => file.id === sourceId)
+      const sourceType = String(source.file_type || sourceFile?.fileType || sourceFile?.name?.split('.').pop() || 'pdf').toLowerCase()
+      const pageCitation = Array.isArray(source.pages) && source.pages.length
         ? source.pages.map((page) => sourceId && canOpenSourcePage(source, page)
           ? `<button class="source-inline-link" type="button" data-open-source="${safeText(item.id)}" data-source-page="${Number(page)}">${t('pdfPage')} ${Number(page)}</button>`
           : `<span class="source-unavailable" title="${safeText(source?.ambiguous_document ? t('citationAmbiguous') : t('sourceNoLink'))}">${t('pdfPage')} ${Number(page)}</span>`).join(', ')
-        : t('citationReview'), source.section ? safeText(source.section) : ''].filter(Boolean).join(' · ')
+        : ''
+      const locatorCitation = source.section
+        ? sourceId && sourceType !== 'pdf'
+          ? `<button class="source-inline-link" type="button" data-open-source="${safeText(item.id)}" data-source-page="0">${safeText(source.section)}</button>`
+          : safeText(source.section)
+        : ''
+      const citation = [safeText(source.document), pageCitation || (sourceType === 'pdf' ? t('citationReview') : ''), locatorCitation].filter(Boolean).join(' · ')
       const priorityLabels = { critical: t('criticalBadge'), high: t('highBadge'), standard: t('standardBadge'), post_award: t('afterAwardBadge'), unclassified: t('priorityAssess') }
       const phase = item.phase === 'post_award' ? t('afterAwardBadge') : language === 'id' ? 'Penawaran' : 'Bid'
       const category = categoryKeys[categoryOf(item)]

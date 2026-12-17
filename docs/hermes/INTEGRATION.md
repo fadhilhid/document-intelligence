@@ -2,23 +2,27 @@
 
 ## Flow
 
-1. The browser calls the DocIntel FastAPI endpoints on the same origin and uploads workspace details and PDF files.
-2. The backend stores each original PDF below `var/docintel/tenders/` using a sanitized `snake_case` filename. The original display name stays in metadata.
-3. PyMuPDF extracts selectable text on the server into a sibling Markdown file with explicit `PDF page N` headings. The original PDF is not modified. Pages without a text layer are marked for review; OCR is not run.
+1. The browser calls the DocIntel FastAPI endpoints on the same origin and uploads workspace details and PDF, DOCX, or XLSX files.
+2. The backend stores each original file below `var/docintel/tenders/` using a sanitized filename that preserves the format extension. The original display name stays in metadata.
+3. PDF text and local OCR are extracted into Markdown with explicit page headings. DOCX text is extracted with heading, paragraph, and table-row locators; XLSX text is extracted with worksheet names and cell addresses. Original files are not modified. Image-only content inside Office files is not OCRed.
 4. When a user clicks **Build requirement checklist**, the backend creates a background job and asks the Hermes API server to read only those Markdown files using the installed `docintel-tender-checklist` skill.
 5. Hermes returns a compact sales screening checklist. The backend saves JSON metadata and a generated Markdown artifact, then the browser polls the job and displays the result for human review.
 
-PDF extraction runs on the server and does not call an LLM. Checklist generation asks Hermes to read the extracted Markdown. That inference uses the provider configured in Hermes, including its usage allowance and data policy.
+Document extraction runs on the server and does not call an LLM. Checklist generation asks Hermes to read the extracted Markdown, preserving each format's source locator and the source language. That inference uses the provider configured in Hermes, including its usage allowance and data policy.
 
 ## App API and Hermes API
 
-The web app calls its own FastAPI backend using same-origin paths. It does not call Hermes directly, and the Hermes API key never reaches the browser. FastAPI also serves the OpenAPI reference at `http://<DOCINTEL_HOST>:8000/docs` when the app is running. Replace `<DOCINTEL_HOST>` locally with the approved server hostname or private IP; do not commit the real value.
+The web app calls its own FastAPI backend using same-origin paths. It does not call Hermes directly, and the Hermes API key never reaches the browser. FastAPI also serves the OpenAPI reference at `http://<DOCINTEL_HOST>:8000/docs` when the app is running. Replace `<DOCINTEL_HOST>` locally with the approved server hostname or private IP; do not commit the real value. All business endpoints require a local DocIntel session; only health checks and sign-in are unauthenticated.
 
 | DocIntel endpoint | Purpose |
 |---|---|
 | `GET /api/v1/health` | Check that the app backend responds |
-| `GET, POST /api/v1/workspaces` | List or create tender workspaces |
-| `POST /api/v1/workspaces/{id}/documents` | Upload PDFs as multipart form field `files` |
+| `POST /api/v1/auth/login` | Sign in with an operator-provisioned local account |
+| `GET /api/v1/auth/me` | Read the current account and CSRF token |
+| `POST /api/v1/auth/logout` | Revoke the current session |
+| `GET, POST /api/v1/workspaces` | List accessible or create private workspaces |
+| `PUT /api/v1/workspaces/{id}/sharing` | Let the owner share a workspace read-only with signed-in users |
+| `POST /api/v1/workspaces/{id}/documents` | Upload PDF, DOCX, or XLSX documents as multipart form field `files` |
 | `POST /api/v1/workspaces/{id}/checklist` | Start checklist generation; returns a job ID |
 | `GET /api/v1/workspaces/{id}/checklist/active` | Check whether checklist generation is already running |
 | `GET /api/v1/jobs/{job_id}` | Poll job status and read the completed checklist |
@@ -56,7 +60,7 @@ export HERMES_MODEL="hermes-agent"
 uvicorn backend.main:app --host 0.0.0.0 --port 8000
 ```
 
-Use the approved server hostname or private IP locally in `http://<DOCINTEL_HOST>:8000` from a sales-team device; do not commit the real value. The browser app and its API share this host and port. Allow inbound port `8000` only from the sales VPN/subnet in the server firewall. Keep Hermes port `8642` bound to loopback. For real tender documents, prefer HTTPS through a reverse proxy; direct Uvicorn access uses HTTP. The backend creates `var/docintel/tenders/` and `var/docintel/docintel.sqlite3` on first start. The configured size limit is 100 MiB per PDF; the large engineering-drawings file remains outside this pilot limit until storage and page-processing capacity are decided.
+Use the approved server hostname or private IP locally in `http://<DOCINTEL_HOST>:8000` from a sales-team device; do not commit the real value. The browser app and its API share this host and port. Allow inbound port `8000` only from the sales VPN/subnet in the server firewall. Keep Hermes port `8642` bound to loopback. **HTTP does not encrypt passwords or session cookies.** Before network use, put DocIntel behind an approved HTTPS reverse proxy and set `DOCINTEL_COOKIE_SECURE=true` in the DocIntel service environment. Direct Uvicorn access uses HTTP and should be limited to local development. The backend creates `var/docintel/tenders/` and `var/docintel/docintel.sqlite3` on first start. The configured size limit is 100 MiB per file; local OCR and visual analysis apply to PDFs, while Office files are text-extracted with section/sheet/cell locators. Large engineering drawings remain outside this pilot limit until storage and processing capacity are decided.
 
 ## Keep both processes running with systemd
 
@@ -73,9 +77,18 @@ sudo loginctl enable-linger bisdev
 
 Linger lets these enabled user services start at boot and continue after SSH logout. Check both services with `hermes gateway status` and `systemctl --user status docintel.service`. Follow logs with `journalctl --user -u hermes-gateway -f` or `journalctl --user -u docintel.service -f`. If `API_SERVER_KEY` changes, update the DocIntel secret file and restart both affected processes.
 
-## Sales-team access without app login
+## Create local accounts
 
-The prototype intentionally has no account or workspace ACL system. The team confirmed that access is restricted by the private sales network. The command above binds DocIntel to all server interfaces so sales devices can reach it; do this only while the firewall/VPN restriction is active. Anyone admitted by that network boundary can read every workspace, upload/delete documents, and generate checklists. Hermes should remain bound to loopback even when DocIntel is available to the team.
+DocIntel does not connect to office Zimbra and does not offer public registration. Provision accounts from the project root on the server. The CLI prompts for the password interactively:
+
+```bash
+.venv/bin/python -m backend.auth_admin create-admin admin@example.com
+.venv/bin/python -m backend.auth_admin create-user sales@example.com
+```
+
+Run `create-admin` once. The first administrator takes ownership of existing workspaces without an owner. Create Sales accounts with `create-user`; the user must change the initial password on first sign-in. Operators can reset or disable an account with `reset-password <email>` and `disable-user <email>`. Passwords are never command-line arguments. There is no self-service password reset; an operator must reset the password.
+
+Workspaces are private to the owner by default. An owner can explicitly share a workspace read-only with all other signed-in accounts. The backend checks ownership and read-only access for documents, checklist generation, reviews, and coordination changes; hiding buttons in the browser is only a usability layer. Network access still needs firewall/VPN restrictions and HTTPS.
 
 ## Limits
 

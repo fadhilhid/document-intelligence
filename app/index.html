@@ -11,7 +11,28 @@
     <script type="module" src="./app.js?v=20261209-workspace-tabs"></script>
   </head>
   <body>
-    <div class="app-shell">
+    <section id="auth-screen" class="auth-screen" aria-labelledby="auth-title">
+      <form id="login-form" class="auth-card">
+        <div class="brand-mark" aria-hidden="true">▤</div><p class="eyebrow">DOCINTEL</p>
+        <h1 id="auth-title">Sign in</h1>
+        <p id="auth-description">Use an account provided by your DocIntel administrator.</p>
+        <label class="field-label" for="login-email">Email</label><input id="login-email" type="email" autocomplete="username" required maxlength="254" />
+        <label class="field-label" for="login-password">Password</label><input id="login-password" type="password" autocomplete="current-password" required />
+        <p id="auth-error" class="auth-error" role="alert"></p><button class="primary-button" type="submit" id="login-submit">Sign in</button>
+        <small id="auth-no-register">Accounts are created by the DocIntel operator. Public registration is disabled.</small>
+      </form>
+      <form id="password-change-form" class="auth-card hidden">
+        <div class="brand-mark" aria-hidden="true">▤</div><p class="eyebrow">DOCINTEL</p>
+        <h1 id="password-change-title">Change your password</h1><p id="password-change-copy">Set a new password before continuing.</p>
+        <label class="field-label" for="new-password"><span id="new-password-label">New password</span></label>
+        <div class="password-control"><input id="new-password" type="password" autocomplete="new-password" minlength="12" required aria-describedby="password-guidance" /><button class="password-toggle" type="button" data-password-toggle="#new-password" aria-controls="new-password" aria-label="Show password" aria-pressed="false">Show</button></div>
+        <small class="password-guidance" id="password-guidance">Use at least 12 characters, including one uppercase letter and one special character.</small>
+        <label class="field-label" for="confirm-password"><span id="confirm-password-label">Re-enter new password</span></label>
+        <div class="password-control"><input id="confirm-password" type="password" autocomplete="new-password" required /><button class="password-toggle" type="button" data-password-toggle="#confirm-password" aria-controls="confirm-password" aria-label="Show password" aria-pressed="false">Show</button></div>
+        <p id="password-error" class="auth-error" role="alert"></p><button class="primary-button" type="submit" id="password-submit">Update password</button>
+      </form>
+    </section>
+    <div class="app-shell hidden" id="app-shell">
       <aside class="sidebar" aria-label="Navigasi utama" id="sidebar">
         <div class="sidebar-header">
           <a class="brand" href="#workspace" aria-label="DocIntel home" id="brand-home">
@@ -31,8 +52,8 @@
 
       <main class="main-area">
         <header class="topbar">
-          <div class="topbar-location"><div class="breadcrumb"><span data-i18n="workspaces">Workspaces</span><span class="crumb-slash">/</span><strong id="crumb-current">Overview</strong></div></div>
-          <div class="top-actions"><span class="prototype-tag"><span></span><span data-i18n="prototype">Prototype</span></span><button class="help-button" type="button" id="about-button" data-i18n="aboutBuild">About this build</button></div>
+          <div class="topbar-location"><div class="breadcrumb"><a href="#workspace" id="crumb-workspaces" data-i18n="workspaces">Workspaces</a><span class="crumb-slash">/</span><strong id="crumb-current">Overview</strong></div></div>
+          <div class="top-actions"><span id="account-email" class="account-email"></span><button class="help-button" type="button" id="logout-button">Sign out</button><span class="prototype-tag"><span></span><span data-i18n="prototype">Prototype</span></span><button class="help-button" type="button" id="about-button" data-i18n="aboutBuild">About this build</button></div>
         </header>
 
         <section class="page-content workspace-page" id="view-workspace" aria-labelledby="list-title">
@@ -63,7 +84,7 @@
           <section class="workspace-detail-page hidden" id="workspace-detail-view" aria-labelledby="detail-title">
             <header class="workspace-detail-heading">
               <div><p class="eyebrow" data-i18n="tenderPackage">TENDER PACKAGE</p><h1 id="detail-title">Workspace</h1><div class="detail-meta" id="detail-meta"></div></div>
-              <div class="workspace-detail-actions"><button class="secondary-button" id="generate-button" type="button" data-i18n="buildChecklist">Build requirement checklist</button><button class="primary-button hidden" id="view-checklist-button" type="button" data-i18n="viewChecklist">View requirement checklist</button></div>
+              <div class="workspace-detail-actions"><button class="secondary-button" id="share-workspace-button" type="button">Share read-only</button><button class="secondary-button" id="generate-button" type="button" data-i18n="buildChecklist">Build requirement checklist</button><button class="primary-button hidden" id="view-checklist-button" type="button" data-i18n="viewChecklist">View requirement checklist</button></div>
             </header>
             <nav class="workspace-tabs" id="workspace-tabs" role="tablist" aria-label="Workspace tabs" data-i18n-aria="workspaceSections">
               <button class="workspace-tab active" id="workspace-tab-documents" role="tab" type="button" tabindex="0" aria-controls="workspace-panel-documents" aria-selected="true" data-view="documents"><span data-i18n="documents">Documents</span><span class="count-chip" id="workspace-documents-count">0</span></button>
@@ -71,14 +92,14 @@
             </nav>
 
             <div class="workspace-tab-panel" id="workspace-panel-documents" role="tabpanel" aria-labelledby="workspace-tab-documents">
-              <div class="section-title document-heading"><div><h2 data-i18n="sourceDocuments">Source documents</h2><p data-i18n="sourceDocumentsHelp">Original PDFs are stored on this server; a page-marked Markdown copy is extracted there.</p></div><span class="count-chip" id="document-count">0</span></div>
-              <label class="drop-zone" id="drop-zone" for="pdf-input" tabindex="0">
-                <input id="pdf-input" type="file" accept="application/pdf,.pdf" multiple />
-                <span class="upload-mark" aria-hidden="true">↑</span><strong data-i18n="addTenderPdfs">Add tender PDFs</strong><span data-i18n="dropFiles">Choose files or drop them here · PDF · up to 100 MB each</span>
+              <div class="section-title document-heading"><div><h2 data-i18n="sourceDocuments">Source documents</h2><p data-i18n="sourceDocumentsHelp">Original files stay on this server; searchable text is extracted locally.</p></div><span class="count-chip" id="document-count">0</span></div>
+              <label class="drop-zone" id="drop-zone" for="document-input" tabindex="0">
+                <input id="document-input" type="file" accept="application/pdf,.pdf,.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document,.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" multiple />
+                <span class="upload-mark" aria-hidden="true">↑</span><strong data-i18n="addTenderPdfs">Add tender documents</strong><span data-i18n="dropFiles">Choose files or drop them here · PDF, DOCX, XLSX · up to 100 MB each</span>
               </label>
               <div class="file-list" id="file-list"></div>
               <div class="upload-state" id="upload-state" role="status" aria-live="polite"></div>
-              <div class="processing-note"><span class="processing-dot"></span><span id="processing-message"><strong>Files stay on this server.</strong> Uploading stores each PDF and extracts page text here. Clicking “Build requirement checklist” asks the backend to send the extracted Markdown paths to the configured Hermes API.</span></div>
+              <div class="processing-note"><span class="processing-dot"></span><span id="processing-message"><strong>Files stay on this server.</strong> Text is extracted locally with page, paragraph, table, sheet, and cell references. “Build checklist” sends the extracted Markdown to the configured Hermes API.</span></div>
             </div>
 
             <div class="workspace-tab-panel hidden" id="workspace-panel-checklist" role="tabpanel" aria-labelledby="workspace-tab-checklist">
@@ -181,7 +202,7 @@
         <div class="modal-head"><div><p class="eyebrow" data-i18n="checklistReview">Checklist review</p><h2 id="missing-dialog-title" data-i18n="reportMissingTitle">Report a missing requirement</h2></div><button class="icon-button" id="missing-close" type="button" aria-label="Close dialog" data-i18n-aria="closeDialog">×</button></div>
         <p class="modal-copy" data-i18n="reportMissingHelp">Record the source page and what the checklist missed. This report stays with this checklist.</p>
         <label class="field-label" for="missing-document"><span data-i18n="sourceDocument">Source document</span></label><select id="missing-document" required></select>
-        <label class="field-label" for="missing-page"><span data-i18n="sourcePageNumber">PDF page number</span></label><input id="missing-page" type="number" min="1" required />
+        <label class="field-label" for="missing-page"><span id="missing-location-label" data-i18n="sourcePageNumber">PDF page number</span></label><input id="missing-page" type="number" min="1" required />
         <label class="field-label" for="missing-description"><span data-i18n="missingDescription">What requirement was missed?</span></label><textarea id="missing-description" maxlength="2000" rows="4" placeholder="Describe the source statement that should be reviewed" data-i18n-placeholder="missingDescriptionPlaceholder" required></textarea>
         <small id="missing-save-state" class="workflow-save-state" aria-live="polite"></small>
         <div class="modal-actions"><button class="secondary-button" id="missing-cancel" type="button" data-i18n="cancel">Cancel</button><button class="primary-button" id="missing-save" type="submit" data-i18n="submitMissing">Save report</button></div>

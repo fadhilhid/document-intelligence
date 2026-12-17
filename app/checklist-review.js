@@ -48,12 +48,15 @@ export function createChecklistReviewFeature(context) {
     const countText = getLanguage() === 'id'
       ? `${counts.unreviewed} belum ditinjau · ${counts.confirmed} akurat · ${counts.correction_needed} perlu koreksi · ${counts.duplicate} duplikat · ${reviewState.issues?.length || 0} terlewat`
       : `${counts.unreviewed} not reviewed · ${counts.confirmed} accurate · ${counts.correction_needed} need correction · ${counts.duplicate} duplicates · ${reviewState.issues?.length || 0} missed`
-    const issues = (reviewState.issues || []).map((issue, index) => `<li><button class="review-issue-source" type="button" data-view-review-issue="${index}">${safeText(issue.document)} · ${t('pdfPage')} ${Number(issue.page)} · ${safeText(issue.comment)}</button></li>`).join('')
+    const issues = (reviewState.issues || []).map((issue, index) => {
+      const locator = issue.sourceLocator || `${t('pdfPage')} ${Number(issue.page)}`
+      return `<li><button class="review-issue-source" type="button" data-view-review-issue="${index}">${safeText(issue.document)} · ${safeText(locator)} · ${safeText(issue.comment)}</button></li>`
+    }).join('')
     container.innerHTML = `<section class="checklist-review-overview" aria-label="${t('checklistReview')}"><div><div><strong>${t('reviewCounts')}</strong><p>${countText}</p></div><button class="primary-button" id="report-missing-open" type="button">${t('markMissing')}</button></div>${issues ? `<details class="review-issues-list"><summary>${t('missingReports')} (${reviewState.issues.length})</summary><ul>${issues}</ul></details>` : ''}</section>`
     byId('report-missing-open')?.addEventListener('click', openMissingRequirementDialog)
     container.querySelectorAll('[data-view-review-issue]').forEach((button) => button.addEventListener('click', () => {
       const issue = getChecklistReview().issues[Number(button.dataset.viewReviewIssue)]
-      if (issue) openSourceDialog({ document: issue.document, document_id: issue.documentId, pages: [issue.page] }, issue.page)
+      if (issue) openSourceDialog({ document: issue.document, document_id: issue.documentId, pages: issue.page ? [issue.page] : [], section: issue.sourceLocator }, issue.page || 0)
     }))
   }
 
@@ -149,10 +152,8 @@ export function createChecklistReviewFeature(context) {
     const workspace = getWorkspaces().find((entry) => entry.id === getChecklistWorkspaceId())
     if (!workspace?.files.length || !getChecklistJobId()) return
     const dialog = byId('missing-dialog')
-    byId('missing-document').innerHTML = workspace.files.map((file) => `<option value="${safeText(file.id)}" data-page-count="${Number(file.pageCount)}">${safeText(file.name)}</option>`).join('')
-    const selected = byId('missing-document').selectedOptions[0]
-    byId('missing-page').max = selected?.dataset.pageCount || ''
-    byId('missing-page').value = '1'
+    byId('missing-document').innerHTML = workspace.files.map((file) => `<option value="${safeText(file.id)}" data-page-count="${Number(file.pageCount)}" data-file-type="${safeText(file.fileType || file.name.split('.').pop())}">${safeText(file.name)}</option>`).join('')
+    syncMissingLocationField()
     byId('missing-description').value = ''
     byId('missing-save-state').textContent = ''
     dialog.showModal()
@@ -165,7 +166,8 @@ export function createChecklistReviewFeature(context) {
     byId('missing-save-state').textContent = t('saving')
     const payload = {
       documentId: byId('missing-document').value,
-      page: Number(byId('missing-page').value),
+      page: byId('missing-page').type === 'number' ? Number(byId('missing-page').value) : null,
+      sourceLocator: byId('missing-page').type === 'number' ? '' : byId('missing-page').value.trim(),
       description: byId('missing-description').value.trim(),
     }
     try {
@@ -188,6 +190,20 @@ export function createChecklistReviewFeature(context) {
     byId('review-type').addEventListener('change', syncReviewFields)
     byId('review-form').addEventListener('submit', saveRequirementReview)
     byId('missing-form').addEventListener('submit', saveMissingRequirement)
+    byId('missing-document').addEventListener('change', syncMissingLocationField)
+  }
+
+  function syncMissingLocationField() {
+    const selected = byId('missing-document').selectedOptions[0]
+    const field = byId('missing-page')
+    const fileType = String(selected?.dataset.fileType || 'pdf').toLowerCase()
+    const isPdf = fileType === 'pdf'
+    field.type = isPdf ? 'number' : 'text'
+    field.min = isPdf ? '1' : ''
+    field.max = isPdf ? selected?.dataset.pageCount || '' : ''
+    field.placeholder = isPdf ? '' : t(fileType === 'xlsx' ? 'sourceLocatorPlaceholder' : 'docxSourcePlaceholder')
+    field.value = isPdf ? '1' : ''
+    byId('missing-location-label').textContent = t(isPdf ? 'sourcePageNumber' : fileType === 'xlsx' ? 'xlsxSourceLocator' : 'docxSourceLocator')
   }
 
   return {

@@ -4,12 +4,13 @@ from fastapi.staticfiles import StaticFiles
 
 from .config import APP_DIR
 from .database import init_db
-from .routers import checklists, documents, workspaces
+from .routers import auth, checklists, documents, workspaces
 
 app = FastAPI(title="DocIntel server prototype", version="0.1.0")
 init_db()
 
 app.include_router(workspaces.router)
+app.include_router(auth.router)
 app.include_router(documents.router)
 app.include_router(checklists.router)
 

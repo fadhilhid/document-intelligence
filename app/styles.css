@@ -10,6 +10,31 @@
 .processing-note{color:#62563e}
 .about-limit{color:#62563e}
 .pdf-mark{color:#874532}
+.document-type-mark{flex:0 0 42px;width:42px;font-size:8px;letter-spacing:-.02em}
+
+.auth-screen{min-height:100dvh;display:grid;place-items:center;padding:24px;background:#f5f4ee}
+.auth-card{width:min(420px,100%);padding:34px;background:#fffefa;border:1px solid #dedfd6;border-radius:10px;box-shadow:0 12px 40px #26342912}
+.auth-card .brand-mark{display:grid;place-items:center;margin-bottom:20px;background:#345746;color:white}
+.auth-card h1{font-family:var(--serif);font-size:34px;font-weight:500;margin:0 0 8px}
+.auth-card>p:not(.eyebrow):not(.auth-error){font-size:13px;color:#68736a;line-height:1.6;margin:0 0 18px}
+.auth-card .field-label{display:block;margin:16px 0 7px}
+.auth-card input{width:100%;height:44px;padding:0 12px;border:1px solid #d9dcd2;border-radius:5px;background:#fffefa;font:inherit}
+.auth-card input:focus-visible{outline:3px solid #78927a77;border-color:#55745c}
+.auth-card .primary-button{width:100%;margin-top:12px}
+.password-control{display:flex;align-items:center;border:1px solid #d9dcd2;border-radius:5px;background:#fffefa;overflow:hidden}
+.password-control:focus-within{outline:3px solid #78927a77;border-color:#55745c}
+.password-control input{min-width:0;flex:1;border:0!important;outline:0!important;box-shadow:none!important}
+.password-toggle{align-self:stretch;padding:0 12px;border:0;border-left:1px solid #e6e7df;background:transparent;color:#355a48;font:inherit;font-size:12px;font-weight:600;cursor:pointer}
+.password-toggle:hover{background:#eff3ed}
+.password-toggle:focus-visible{outline:2px solid #55745c;outline-offset:-3px}
+.password-guidance{display:block;margin-top:7px;color:#68736a;font-size:11px;line-height:1.5}
+.auth-card small{display:block;margin-top:18px;color:#7c857d;line-height:1.5}
+.auth-error{min-height:18px;margin:12px 0 0;color:#a33d32;font-size:12px}
+.account-email{max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#637066;font-size:11px}
+.breadcrumb a{color:inherit;text-decoration:underline;text-decoration-color:#c4ccc0;text-underline-offset:3px;border-radius:2px}
+.breadcrumb a:hover{color:#345746;text-decoration-color:#345746}
+body.shared-readonly #drop-zone,body.shared-readonly .remove-file,body.shared-readonly .visual-review-button,body.shared-readonly #generate-button,body.shared-readonly .requirement-review-action button,body.shared-readonly .coordination-open,body.shared-readonly #report-missing-open{display:none!important}
+@media(max-width:780px){.account-email{display:none}.auth-card{padding:26px}}
 
 .sidebar{width:256px;background:#efefe8}
 .main-area{margin-left:256px}

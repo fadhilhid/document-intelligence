@@ -4,13 +4,26 @@ DocIntel is being shaped into a tender-package workspace for sales teams. A user
 
 ## Current state
 
-This repository contains the DocIntel browser app, a FastAPI backend, and product/technical documents. The app persists tender workspaces on the server, stores uploaded PDFs, extracts page-marked Markdown, and can ask a configured Hermes API server for a compact sales screening checklist.
+This repository contains the DocIntel browser app, a FastAPI backend, and product/technical documents. The app persists tender workspaces on the server, stores uploaded PDF, DOCX, and XLSX files, extracts searchable Markdown with source locators, and can ask a configured Hermes API server for a compact sales screening checklist.
 
 ## Run the internal prototype
 
-Follow [the Hermes integration guide](docs/hermes/INTEGRATION.md) to configure Hermes and the backend. The app and Hermes can run as systemd user services with linger enabled. Bind DocIntel to all network interfaces on port `8000`, restrict that port to the sales VPN/firewall, then open `http://<DOCINTEL_HOST>:8000` from a sales device. Replace `<DOCINTEL_HOST>` locally with the approved server hostname or private IP; do not commit the real value. Hermes stays bound to loopback; DocIntel has no sign-in or workspace-level access controls.
+Follow [the Hermes integration guide](docs/hermes/INTEGRATION.md) to configure Hermes and the backend. DocIntel now uses locally provisioned accounts; it does not connect to Zimbra and has no public registration. An operator creates the first admin and Sales accounts through an interactive CLI. Each workspace is private to its owner until the owner explicitly shares it read-only with other signed-in users. Hermes stays bound to loopback. Put DocIntel behind HTTPS before sending credentials over the network; the current private-network HTTP setup does not encrypt passwords or session cookies in transit.
 
-The initial checklist is a review draft, not a final compliance determination. Blank-text PDF pages are OCRed locally with PaddleOCR and marked for human verification. Pages containing embedded images can be opened in the source PDF and analyzed on request with the local PaddleOCR-VL model; CPU analysis may take several minutes per page. Checklist citations can be reviewed against their source pages, and reviewer feedback is stored against that checklist version. Feedback is not automatically carried into new checklists; any reusable guidance needs internal curation. Full technical compliance review and team accounts are not implemented.
+PDF pages use page citations and can be OCRed or visually reviewed locally with PaddleOCR. DOCX citations use headings, paragraphs, and table rows; XLSX citations use worksheet names and cell addresses. Office files are text-extracted locally; image-only content inside Office files is not OCRed. Original files are preserved, and checklist citations and reported omissions stay tied to the source document and checklist version. The initial checklist is a review draft, not a final compliance determination. Feedback is not automatically carried into new checklists; reusable guidance needs internal curation. Workspace ownership and read-only sharing are enforced by the backend. Full technical compliance review is not implemented.
+
+## Local account setup
+
+Install backend dependencies, then create the first administrator. The CLI prompts for the password twice, so it is not stored in shell history:
+
+```bash
+cd /path/to/document-intelligence
+.venv/bin/python -m backend.auth_admin create-admin admin@example.com
+```
+
+Create each Sales account the same way, replacing `create-admin` with `create-user`. New Sales accounts must change the initial password at first sign-in. Operators can use `reset-password` or `disable-user` with the same command shape. Do not put passwords in command arguments, environment files, or Git.
+
+The first admin account takes ownership of existing workspaces that have no owner yet. A workspace owner can explicitly share it read-only with all other signed-in DocIntel accounts; sharing does not make it public without login. HTTP is suitable only for a protected local trial. For network use, terminate TLS at an approved reverse proxy and set `DOCINTEL_COOKIE_SECURE=true` for the app service.
 
 ## Product and engineering documents
 

@@ -36,7 +36,32 @@ def init_db() -> None:
                 slug TEXT NOT NULL,
                 buyer TEXT NOT NULL DEFAULT '',
                 closing_date TEXT NOT NULL DEFAULT '',
+                owner_id INTEGER REFERENCES users(id),
+                is_shared INTEGER NOT NULL DEFAULT 0,
                 created_at TEXT NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS users (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                email TEXT NOT NULL UNIQUE COLLATE NOCASE,
+                password_hash TEXT NOT NULL,
+                role TEXT NOT NULL DEFAULT 'sales',
+                is_active INTEGER NOT NULL DEFAULT 1,
+                must_change_password INTEGER NOT NULL DEFAULT 0,
+                created_at TEXT NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS auth_sessions (
+                token_hash TEXT PRIMARY KEY,
+                user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+                csrf_token TEXT NOT NULL,
+                expires_at TEXT NOT NULL,
+                created_at TEXT NOT NULL
+            );
+            CREATE INDEX IF NOT EXISTS idx_auth_sessions_user ON auth_sessions(user_id);
+            CREATE TABLE IF NOT EXISTS auth_login_limits (
+                email TEXT PRIMARY KEY COLLATE NOCASE,
+                failures INTEGER NOT NULL DEFAULT 0,
+                window_started_at TEXT NOT NULL,
+                blocked_until TEXT NOT NULL DEFAULT ''
             );
             CREATE TABLE IF NOT EXISTS documents (
                 id TEXT PRIMARY KEY,
@@ -54,6 +79,8 @@ def init_db() -> None:
                 ocr_confidence TEXT NOT NULL DEFAULT '{}',
                 visual_pages TEXT NOT NULL DEFAULT '[]',
                 visual_review_json TEXT NOT NULL DEFAULT '{}',
+                file_type TEXT NOT NULL DEFAULT 'pdf',
+                original_path TEXT NOT NULL DEFAULT '',
                 created_at TEXT NOT NULL
             );
             CREATE TABLE IF NOT EXISTS jobs (
@@ -95,6 +122,7 @@ def init_db() -> None:
                 duplicate_of_item_id TEXT NOT NULL DEFAULT '',
                 source_document_id TEXT,
                 source_page INTEGER,
+                source_locator TEXT NOT NULL DEFAULT '',
                 created_at TEXT NOT NULL
             );
             CREATE INDEX IF NOT EXISTS idx_checklist_review_events_job_item
@@ -102,6 +130,11 @@ def init_db() -> None:
             """
         )
         workflow_columns = {row["name"] for row in db.execute("PRAGMA table_info(requirement_workflows)")}
+        workspace_columns = {row["name"] for row in db.execute("PRAGMA table_info(workspaces)")}
+        if "owner_id" not in workspace_columns:
+            db.execute("ALTER TABLE workspaces ADD COLUMN owner_id INTEGER REFERENCES users(id)")
+        if "is_shared" not in workspace_columns:
+            db.execute("ALTER TABLE workspaces ADD COLUMN is_shared INTEGER NOT NULL DEFAULT 0")
         if "deadline" not in workflow_columns:
             db.execute("ALTER TABLE requirement_workflows ADD COLUMN deadline TEXT NOT NULL DEFAULT ''")
         document_columns = {row["name"] for row in db.execute("PRAGMA table_info(documents)")}
@@ -111,9 +144,15 @@ def init_db() -> None:
             ("ocr_confidence", "TEXT NOT NULL DEFAULT '{}'"),
             ("visual_pages", "TEXT NOT NULL DEFAULT '[]'"),
             ("visual_review_json", "TEXT NOT NULL DEFAULT '{}'"),
+            ("file_type", "TEXT NOT NULL DEFAULT 'pdf'"),
+            ("original_path", "TEXT NOT NULL DEFAULT ''"),
         ):
             if column not in document_columns:
                 db.execute(f"ALTER TABLE documents ADD COLUMN {column} {declaration}")
+        db.execute("UPDATE documents SET original_path=pdf_path WHERE original_path=''")
+        review_columns = {row["name"] for row in db.execute("PRAGMA table_info(checklist_review_events)")}
+        if "source_locator" not in review_columns:
+            db.execute("ALTER TABLE checklist_review_events ADD COLUMN source_locator TEXT NOT NULL DEFAULT ''")
         for document in db.execute("SELECT id,visual_review_json FROM documents"):
             try:
                 review = json.loads(document["visual_review_json"] or "{}")
@@ -210,6 +249,7 @@ def get_checklist_review_payload(job_id: str, checklist: dict[str, Any] | None) 
                     "documentId": row["source_document_id"],
                     "document": row["source_document_name"] or "",
                     "page": row["source_page"],
+                    "sourceLocator": row["source_locator"] if "source_locator" in row.keys() else "",
                 }
             )
         elif row["item_id"] in item_ids:
@@ -231,7 +271,7 @@ def workspace_folder(workspace_id: str) -> Path:
     return TENDERS_DIR / f"{row['slug']}_{workspace_id[:8]}"
 
 
-def get_workspace_payload(workspace_id: str) -> dict[str, Any] | None:
+def get_workspace_payload(workspace_id: str, user_id: int | None = None) -> dict[str, Any] | None:
     with db_connect() as db:
         workspace = db.execute("SELECT * FROM workspaces WHERE id=?", (workspace_id,)).fetchone()
         if workspace is None:
@@ -245,6 +285,8 @@ def get_workspace_payload(workspace_id: str) -> dict[str, Any] | None:
         "buyer": workspace["buyer"],
         "closingDate": workspace["closing_date"],
         "createdLabel": workspace["created_at"][:10],
+        "isShared": bool(workspace["is_shared"]),
+        "canEdit": user_id is not None and workspace["owner_id"] == user_id,
         "files": [document_payload(document) for document in documents],
     }
 
@@ -277,6 +319,7 @@ def document_payload(document: sqlite3.Row) -> dict[str, Any]:
         "id": document["id"],
         "name": document["original_name"],
         "storedName": document["stored_name"],
+        "fileType": document["file_type"] if "file_type" in document.keys() else "pdf",
         "size": document["size_bytes"],
         "pageCount": document["page_count"],
         "pagesWithoutText": empty_pages,

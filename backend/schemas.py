@@ -28,5 +28,6 @@ class RequirementReviewCreate(BaseModel):
 
 class ChecklistReviewIssueCreate(BaseModel):
     documentId: str = Field(min_length=1, max_length=80)
-    page: int = Field(ge=1)
+    page: int | None = Field(default=None, ge=1)
+    sourceLocator: str = Field(default="", max_length=240)
     description: str = Field(min_length=1, max_length=2000)

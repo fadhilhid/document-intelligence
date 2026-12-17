@@ -4,17 +4,19 @@ from datetime import date
 from pathlib import Path
 from typing import Any
 
-from fastapi import APIRouter, BackgroundTasks, HTTPException
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
 
 from ..checklist_service import run_checklist_job
 from ..database import db_connect, get_checklist_review_payload, get_requirement_workflows, utc_now, workspace_folder
 from ..schemas import ChecklistReviewIssueCreate, RequirementReviewCreate, RequirementWorkflowNoteCreate, RequirementWorkflowUpdate
+from ..auth_service import current_user, get_job_access, get_workspace_access, require_csrf
 
 router = APIRouter()
 
 
 @router.post("/api/v1/workspaces/{workspace_id}/checklist", status_code=202)
-async def start_checklist(workspace_id: str, background_tasks: BackgroundTasks) -> dict[str, Any]:
+async def start_checklist(workspace_id: str, background_tasks: BackgroundTasks, user: dict = Depends(require_csrf)) -> dict[str, Any]:
+    get_workspace_access(workspace_id, user, write=True)
     workspace_folder(workspace_id)
     with db_connect() as db:
         db.execute("BEGIN IMMEDIATE")
@@ -41,7 +43,8 @@ async def start_checklist(workspace_id: str, background_tasks: BackgroundTasks) 
 
 
 @router.get("/api/v1/workspaces/{workspace_id}/checklist/active")
-async def active_checklist(workspace_id: str) -> dict[str, Any] | None:
+async def active_checklist(workspace_id: str, user: dict = Depends(current_user)) -> dict[str, Any] | None:
+    get_workspace_access(workspace_id, user)
     workspace_folder(workspace_id)
     with db_connect() as db:
         row = db.execute(
@@ -54,7 +57,8 @@ async def active_checklist(workspace_id: str) -> dict[str, Any] | None:
 
 
 @router.get("/api/v1/jobs/{job_id}")
-async def get_job(job_id: str) -> dict[str, Any]:
+async def get_job(job_id: str, user: dict = Depends(current_user)) -> dict[str, Any]:
+    get_job_access(job_id, user)
     with db_connect() as db:
         row = db.execute("SELECT * FROM jobs WHERE id=?", (job_id,)).fetchone()
     if row is None:
@@ -75,8 +79,9 @@ async def get_job(job_id: str) -> dict[str, Any]:
 
 @router.put("/api/v1/jobs/{job_id}/requirements/{item_id}/workflow")
 async def update_requirement_workflow(
-    job_id: str, item_id: str, body: RequirementWorkflowUpdate
+    job_id: str, item_id: str, body: RequirementWorkflowUpdate, user: dict = Depends(require_csrf)
 ) -> dict[str, Any]:
+    get_job_access(job_id, user, write=True)
     deadline = body.deadline.strip()
     if deadline:
         try:
@@ -134,8 +139,9 @@ async def update_requirement_workflow(
 
 @router.post("/api/v1/jobs/{job_id}/requirements/{item_id}/workflow/notes", status_code=201)
 async def add_requirement_workflow_note(
-    job_id: str, item_id: str, body: RequirementWorkflowNoteCreate
+    job_id: str, item_id: str, body: RequirementWorkflowNoteCreate, user: dict = Depends(require_csrf)
 ) -> dict[str, Any]:
+    get_job_access(job_id, user, write=True)
     note = body.note.strip()
     if not note:
         raise HTTPException(status_code=422, detail="Note cannot be empty")
@@ -168,7 +174,8 @@ async def add_requirement_workflow_note(
 
 
 @router.get("/api/v1/workspaces/{workspace_id}/checklist/latest")
-async def latest_checklist(workspace_id: str) -> dict[str, Any] | None:
+async def latest_checklist(workspace_id: str, user: dict = Depends(current_user)) -> dict[str, Any] | None:
+    get_workspace_access(workspace_id, user)
     workspace_folder(workspace_id)
     with db_connect() as db:
         row = db.execute(
@@ -188,7 +195,8 @@ async def latest_checklist(workspace_id: str) -> dict[str, Any] | None:
 
 
 @router.put("/api/v1/jobs/{job_id}/requirements/{item_id}/review")
-async def save_requirement_review(job_id: str, item_id: str, body: RequirementReviewCreate) -> dict[str, Any]:
+async def save_requirement_review(job_id: str, item_id: str, body: RequirementReviewCreate, user: dict = Depends(require_csrf)) -> dict[str, Any]:
+    get_job_access(job_id, user, write=True)
     comment = body.comment.strip()
     suggested = body.suggestedRequirement.strip() if body.reviewType == "correction_needed" else ""
     duplicate_id = body.duplicateOfItemId.strip()
@@ -229,7 +237,8 @@ async def save_requirement_review(job_id: str, item_id: str, body: RequirementRe
 
 
 @router.post("/api/v1/jobs/{job_id}/review-issues", status_code=201)
-async def report_review_issue(job_id: str, body: ChecklistReviewIssueCreate) -> dict[str, Any]:
+async def report_review_issue(job_id: str, body: ChecklistReviewIssueCreate, user: dict = Depends(require_csrf)) -> dict[str, Any]:
+    get_job_access(job_id, user, write=True)
     description = body.description.strip()
     if not description:
         raise HTTPException(status_code=422, detail="Add a description of the missing requirement")
@@ -240,19 +249,27 @@ async def report_review_issue(job_id: str, body: ChecklistReviewIssueCreate) -> 
         if job["status"] not in {"completed", "superseded"} or not job["result_json"]:
             raise HTTPException(status_code=409, detail="Checklist is not ready for review")
         document = db.execute(
-            "SELECT original_name,page_count FROM documents WHERE id=? AND workspace_id=?",
+            "SELECT original_name,page_count,file_type FROM documents WHERE id=? AND workspace_id=?",
             (body.documentId, job["workspace_id"]),
         ).fetchone()
         if document is None:
             raise HTTPException(status_code=404, detail="Source document not found in this workspace")
-        if body.page > document["page_count"]:
-            raise HTTPException(status_code=422, detail="Page number is outside this document")
+        source_locator = body.sourceLocator.strip()
+        source_page = body.page
+        if document["file_type"] == "pdf":
+            if body.page is None or body.page > document["page_count"]:
+                raise HTTPException(status_code=422, detail="Choose a valid PDF page number")
+            source_locator = ""
+        elif not source_locator:
+            raise HTTPException(status_code=422, detail="Add a section, table, worksheet, or cell reference")
+        else:
+            source_page = None
         created_at = utc_now()
         cursor = db.execute(
             """INSERT INTO checklist_review_events
-               (job_id,item_id,review_type,comment,source_document_id,source_page,created_at)
-               VALUES (?,NULL,'missing_requirement',?,?,?,?)""",
-            (job_id, description, body.documentId, body.page, created_at),
+               (job_id,item_id,review_type,comment,source_document_id,source_page,source_locator,created_at)
+               VALUES (?,NULL,'missing_requirement',?,?,?,?,?)""",
+            (job_id, description, body.documentId, source_page, source_locator, created_at),
         )
         issue = {
             "id": cursor.lastrowid,
@@ -260,7 +277,8 @@ async def report_review_issue(job_id: str, body: ChecklistReviewIssueCreate) -> 
             "comment": description,
             "documentId": body.documentId,
             "document": document["original_name"],
-            "page": body.page,
+            "page": source_page,
+            "sourceLocator": source_locator,
             "createdAt": created_at,
         }
     return {"issue": issue}
